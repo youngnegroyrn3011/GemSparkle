@@ -285,6 +285,51 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Wholesale application submission
+  app.post("/api/wholesale/apply", async (req, res) => {
+    try {
+      const { businessName, contactName, email, phone, businessType, taxId, message } = req.body;
+      
+      // Validate required fields
+      if (!businessName || !contactName || !email || !phone || !businessType) {
+        return res.status(400).json({ error: "Missing required fields" });
+      }
+
+      // In a real application, you would:
+      // 1. Save the application to the database
+      // 2. Send notification emails to the admin team
+      // 3. Create a tracking record for follow-up
+      
+      const wholesaleApplication = {
+        id: Date.now().toString(),
+        businessName,
+        contactName,
+        email,
+        phone,
+        businessType,
+        taxId,
+        message,
+        status: "pending",
+        submittedAt: new Date().toISOString(),
+        followUpDate: new Date(Date.now() + 48 * 60 * 60 * 1000).toISOString() // 48 hours from now
+      };
+
+      // Simulate saving to storage
+      console.log("New wholesale application received:", wholesaleApplication);
+      
+      // Send success response
+      res.json({ 
+        success: true, 
+        message: "Application submitted successfully. We'll contact you within 48 hours.",
+        applicationId: wholesaleApplication.id
+      });
+      
+    } catch (error) {
+      console.error("Error processing wholesale application:", error);
+      res.status(500).json({ error: "Failed to submit application" });
+    }
+  });
+
   app.patch("/api/orders/:id/status", async (req, res) => {
     try {
       const { status, paypalOrderId } = req.body;

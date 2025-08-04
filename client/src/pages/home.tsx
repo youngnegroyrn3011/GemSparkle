@@ -6,14 +6,102 @@ import { LanguageSelector } from "@/components/LanguageSelector";
 import { useLanguage } from "@/hooks/useLanguage";
 import { type Product } from "@/lib/types";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useToast } from "@/hooks/use-toast";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 
 export default function Home() {
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [currentSlide, setCurrentSlide] = useState(0);
+  const [wholesaleFormData, setWholesaleFormData] = useState({
+    businessName: '',
+    contactName: '',
+    email: '',
+    phone: '',
+    businessType: '',
+    taxId: '',
+    message: ''
+  });
+  const [isWholesaleDialogOpen, setIsWholesaleDialogOpen] = useState(false);
   const { t } = useLanguage();
+  const { toast } = useToast();
   const { data: products, isLoading, error } = useQuery<Product[]>({
     queryKey: ["/api/products"],
   });
+
+  // Wholesale functionality handlers
+  const handleWholesaleFormChange = (field: string, value: string) => {
+    setWholesaleFormData(prev => ({
+      ...prev,
+      [field]: value
+    }));
+  };
+
+  const handleWholesaleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      const response = await fetch('/api/wholesale/apply', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(wholesaleFormData)
+      });
+
+      if (response.ok) {
+        toast({
+          title: "Application Submitted",
+          description: "Your wholesale application has been submitted successfully. We'll contact you within 48 hours.",
+          variant: "default"
+        });
+        setIsWholesaleDialogOpen(false);
+        setWholesaleFormData({
+          businessName: '',
+          contactName: '',
+          email: '',
+          phone: '',
+          businessType: '',
+          taxId: '',
+          message: ''
+        });
+      } else {
+        throw new Error('Failed to submit application');
+      }
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to submit application. Please try again.",
+        variant: "destructive"
+      });
+    }
+  };
+
+  const handleCatalogDownload = (catalogType: string) => {
+    // Simulate catalog download
+    toast({
+      title: "Catalog Download",
+      description: `${catalogType} catalog is being prepared for download. Check your email in a few minutes.`,
+      variant: "default"
+    });
+    
+    // In a real implementation, this would trigger a file download or email
+    const link = document.createElement('a');
+    link.href = '#';
+    link.download = `${catalogType.toLowerCase().replace(' ', '-')}-catalog.pdf`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
+  const handleContactWholesale = () => {
+    // WhatsApp integration for wholesale inquiries
+    const message = encodeURIComponent("Hello! I'm interested in your wholesale gemstone collections. Could you please provide more information about your wholesale program?");
+    const whatsappUrl = `https://wa.me/6596835550?text=${message}`;
+    window.open(whatsappUrl, '_blank');
+  };
 
   // Gemstone showcase data using attached images
   const gemstoneShowcase = [
@@ -797,9 +885,13 @@ export default function Home() {
                   <span className="text-gold">Included</span>
                 </div>
               </div>
-              <button className="w-full bg-gold text-brown py-2 rounded-lg hover:bg-bronze hover:text-cream transition-all font-semibold">
+              <Button 
+                onClick={() => handleCatalogDownload('Healing Stones Collection')}
+                className="w-full bg-gold text-brown py-2 rounded-lg hover:bg-bronze hover:text-cream transition-all font-semibold"
+              >
+                <i className="fas fa-download mr-2"></i>
                 Download Catalog
-              </button>
+              </Button>
             </div>
             
             <div className="bg-cream/10 backdrop-blur-sm rounded-xl p-6 border border-gold/20 hover:border-gold/40 transition-all">
@@ -824,9 +916,13 @@ export default function Home() {
                   <span className="text-gold">Premium</span>
                 </div>
               </div>
-              <button className="w-full bg-gold text-brown py-2 rounded-lg hover:bg-bronze hover:text-cream transition-all font-semibold">
+              <Button 
+                onClick={() => handleCatalogDownload('Rare Specimens Collection')}
+                className="w-full bg-gold text-brown py-2 rounded-lg hover:bg-bronze hover:text-cream transition-all font-semibold"
+              >
+                <i className="fas fa-download mr-2"></i>
                 Download Catalog
-              </button>
+              </Button>
             </div>
             
             <div className="bg-cream/10 backdrop-blur-sm rounded-xl p-6 border border-gold/20 hover:border-gold/40 transition-all">
@@ -851,9 +947,13 @@ export default function Home() {
                   <span className="text-gold">Standard</span>
                 </div>
               </div>
-              <button className="w-full bg-gold text-brown py-2 rounded-lg hover:bg-bronze hover:text-cream transition-all font-semibold">
+              <Button 
+                onClick={() => handleCatalogDownload('Raw Crystals Collection')}
+                className="w-full bg-gold text-brown py-2 rounded-lg hover:bg-bronze hover:text-cream transition-all font-semibold"
+              >
+                <i className="fas fa-download mr-2"></i>
                 Download Catalog
-              </button>
+              </Button>
             </div>
           </div>
           
@@ -866,12 +966,123 @@ export default function Home() {
                 Join our global network of trusted partners and access exclusive wholesale pricing, priority inventory, and dedicated support.
               </p>
               <div className="flex flex-col sm:flex-row gap-3 justify-center">
-                <button className="bg-gold text-brown px-6 py-2 rounded-lg hover:bg-bronze hover:text-cream transition-all font-semibold">
-                  Apply for Wholesale Account
-                </button>
-                <button className="border border-gold text-gold px-6 py-2 rounded-lg hover:bg-gold hover:text-brown transition-all font-semibold">
+                <Dialog open={isWholesaleDialogOpen} onOpenChange={setIsWholesaleDialogOpen}>
+                  <DialogTrigger asChild>
+                    <Button className="bg-gold text-brown px-6 py-2 rounded-lg hover:bg-bronze hover:text-cream transition-all font-semibold">
+                      <i className="fas fa-handshake mr-2"></i>
+                      Apply for Wholesale Account
+                    </Button>
+                  </DialogTrigger>
+                  <DialogContent className="sm:max-w-[500px] max-h-[80vh] overflow-y-auto">
+                    <DialogHeader>
+                      <DialogTitle className="text-2xl font-serif text-brown">Wholesale Partner Application</DialogTitle>
+                    </DialogHeader>
+                    <form onSubmit={handleWholesaleSubmit} className="space-y-4 mt-4">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                          <Label htmlFor="businessName">Business Name *</Label>
+                          <Input
+                            id="businessName"
+                            value={wholesaleFormData.businessName}
+                            onChange={(e) => handleWholesaleFormChange('businessName', e.target.value)}
+                            required
+                            placeholder="Your Company Name"
+                          />
+                        </div>
+                        <div>
+                          <Label htmlFor="contactName">Contact Name *</Label>
+                          <Input
+                            id="contactName"
+                            value={wholesaleFormData.contactName}
+                            onChange={(e) => handleWholesaleFormChange('contactName', e.target.value)}
+                            required
+                            placeholder="Your Full Name"
+                          />
+                        </div>
+                      </div>
+                      
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                          <Label htmlFor="email">Email Address *</Label>
+                          <Input
+                            id="email"
+                            type="email"
+                            value={wholesaleFormData.email}
+                            onChange={(e) => handleWholesaleFormChange('email', e.target.value)}
+                            required
+                            placeholder="business@example.com"
+                          />
+                        </div>
+                        <div>
+                          <Label htmlFor="phone">Phone Number *</Label>
+                          <Input
+                            id="phone"
+                            value={wholesaleFormData.phone}
+                            onChange={(e) => handleWholesaleFormChange('phone', e.target.value)}
+                            required
+                            placeholder="+1 (555) 123-4567"
+                          />
+                        </div>
+                      </div>
+                      
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                          <Label htmlFor="businessType">Business Type *</Label>
+                          <Input
+                            id="businessType"
+                            value={wholesaleFormData.businessType}
+                            onChange={(e) => handleWholesaleFormChange('businessType', e.target.value)}
+                            required
+                            placeholder="e.g., Jewelry Store, Online Retailer"
+                          />
+                        </div>
+                        <div>
+                          <Label htmlFor="taxId">Tax ID / Business Number</Label>
+                          <Input
+                            id="taxId"
+                            value={wholesaleFormData.taxId}
+                            onChange={(e) => handleWholesaleFormChange('taxId', e.target.value)}
+                            placeholder="Optional"
+                          />
+                        </div>
+                      </div>
+                      
+                      <div>
+                        <Label htmlFor="message">Tell us about your business</Label>
+                        <Textarea
+                          id="message"
+                          value={wholesaleFormData.message}
+                          onChange={(e) => handleWholesaleFormChange('message', e.target.value)}
+                          placeholder="Describe your business, target market, and wholesale requirements..."
+                          rows={3}
+                        />
+                      </div>
+                      
+                      <div className="flex gap-3 pt-4">
+                        <Button type="submit" className="flex-1 bg-gold text-brown hover:bg-gold/90">
+                          <i className="fas fa-paper-plane mr-2"></i>
+                          Submit Application
+                        </Button>
+                        <Button 
+                          type="button" 
+                          variant="outline" 
+                          onClick={() => setIsWholesaleDialogOpen(false)}
+                          className="flex-1"
+                        >
+                          Cancel
+                        </Button>
+                      </div>
+                    </form>
+                  </DialogContent>
+                </Dialog>
+                
+                <Button 
+                  onClick={handleContactWholesale}
+                  className="border border-gold text-gold px-6 py-2 rounded-lg hover:bg-gold hover:text-brown transition-all font-semibold bg-transparent"
+                >
+                  <i className="fab fa-whatsapp mr-2"></i>
                   Contact Wholesale Team
-                </button>
+                </Button>
               </div>
             </div>
           </div>
