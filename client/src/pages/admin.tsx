@@ -168,14 +168,31 @@ export default function Admin() {
       }
     };
 
+    const normalizeImageUrl = (uploadUrl: string): string => {
+      // Convert Google Storage URL to local object path
+      if (uploadUrl.startsWith("https://storage.googleapis.com/")) {
+        const url = new URL(uploadUrl);
+        const pathParts = url.pathname.split("/");
+        
+        // Extract the path after the bucket name
+        if (pathParts.length > 3 && pathParts[2] === ".private" && pathParts[3] === "uploads") {
+          const objectId = pathParts[4];
+          return `/objects/uploads/${objectId}`;
+        }
+      }
+      return uploadUrl;
+    };
+
     const handleUploadComplete = (result: UploadResult<Record<string, unknown>, Record<string, unknown>>) => {
       console.log("Admin upload result:", result);
       if (result.successful && result.successful.length > 0) {
         const uploadedFile = result.successful[0];
-        const imageUrl = uploadedFile.uploadURL || "";
-        console.log("Setting image URL:", imageUrl);
-        setUploadedImageUrl(imageUrl);
-        setFormData(prev => ({ ...prev, imageUrl: imageUrl }));
+        const rawImageUrl = uploadedFile.uploadURL || "";
+        const normalizedImageUrl = normalizeImageUrl(rawImageUrl);
+        console.log("Raw image URL:", rawImageUrl);
+        console.log("Normalized image URL:", normalizedImageUrl);
+        setUploadedImageUrl(normalizedImageUrl);
+        setFormData(prev => ({ ...prev, imageUrl: normalizedImageUrl }));
         toast({
           title: "Upload Complete",
           description: "Image uploaded successfully!",
