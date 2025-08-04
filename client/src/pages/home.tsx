@@ -609,8 +609,19 @@ export default function Home() {
                   selectedCategory === "Healing Stones" ? "border-gold shadow-lg scale-105 bg-gold/10" : "border-soft-teal"
                 }`}
               >
-                <div className="aspect-square bg-light-blue rounded-lg mb-4 flex items-center justify-center">
-                  <i className={`fas fa-water text-3xl ${selectedCategory === "Healing Stones" ? "text-gold" : "text-blue-600"}`}></i>
+                <div className="aspect-square bg-light-blue rounded-lg mb-4 flex items-center justify-center overflow-hidden relative">
+                  <img 
+                    src="/attached_assets/Charoite_1754296426309.png" 
+                    alt="Healing Stones - Charoite" 
+                    className="w-full h-full object-cover rounded-lg hover:scale-110 transition-transform duration-300"
+                    onError={(e) => {
+                      e.currentTarget.style.display = 'none';
+                      e.currentTarget.nextElementSibling.style.display = 'flex';
+                    }}
+                  />
+                  <div className={`hidden w-full h-full items-center justify-center bg-light-blue rounded-lg`}>
+                    <i className={`fas fa-water text-3xl ${selectedCategory === "Healing Stones" ? "text-gold" : "text-blue-600"}`}></i>
+                  </div>
                 </div>
                 <h4 className="text-lg font-semibold text-brown mb-2">Healing Stones</h4>
                 <p className="text-brown opacity-70 text-sm mb-3">Gemstones for wellness and spiritual healing</p>
@@ -627,8 +638,19 @@ export default function Home() {
                   selectedCategory === "Birthstones" ? "border-gold shadow-lg scale-105 bg-gold/10" : "border-soft-teal"
                 }`}
               >
-                <div className="aspect-square bg-dusty-pink rounded-lg mb-4 flex items-center justify-center">
-                  <i className={`fas fa-star text-3xl ${selectedCategory === "Birthstones" ? "text-gold" : "text-yellow-600"}`}></i>
+                <div className="aspect-square bg-dusty-pink rounded-lg mb-4 flex items-center justify-center overflow-hidden relative">
+                  <img 
+                    src="/attached_assets/Citrine_1754296426309.png" 
+                    alt="Birthstones - Citrine" 
+                    className="w-full h-full object-cover rounded-lg hover:scale-110 transition-transform duration-300"
+                    onError={(e) => {
+                      e.currentTarget.style.display = 'none';
+                      e.currentTarget.nextElementSibling.style.display = 'flex';
+                    }}
+                  />
+                  <div className={`hidden w-full h-full items-center justify-center bg-dusty-pink rounded-lg`}>
+                    <i className={`fas fa-star text-3xl ${selectedCategory === "Birthstones" ? "text-gold" : "text-yellow-600"}`}></i>
+                  </div>
                 </div>
                 <h4 className="text-lg font-semibold text-brown mb-2">Birthstones</h4>
                 <p className="text-brown opacity-70 text-sm mb-3">Traditional monthly birthstone collection</p>
@@ -645,8 +667,19 @@ export default function Home() {
                   selectedCategory === "Rare Specimens" ? "border-gold shadow-lg scale-105 bg-gold/10" : "border-soft-teal"
                 }`}
               >
-                <div className="aspect-square bg-light-blue rounded-lg mb-4 flex items-center justify-center">
-                  <i className={`fas fa-gem text-3xl ${selectedCategory === "Rare Specimens" ? "text-gold" : "text-purple-600"}`}></i>
+                <div className="aspect-square bg-light-blue rounded-lg mb-4 flex items-center justify-center overflow-hidden relative">
+                  <img 
+                    src="/attached_assets/Phantom quartz_1754296426310.png" 
+                    alt="Rare Specimens - Phantom Quartz" 
+                    className="w-full h-full object-cover rounded-lg hover:scale-110 transition-transform duration-300"
+                    onError={(e) => {
+                      e.currentTarget.style.display = 'none';
+                      e.currentTarget.nextElementSibling.style.display = 'flex';
+                    }}
+                  />
+                  <div className={`hidden w-full h-full items-center justify-center bg-light-blue rounded-lg`}>
+                    <i className={`fas fa-gem text-3xl ${selectedCategory === "Rare Specimens" ? "text-gold" : "text-purple-600"}`}></i>
+                  </div>
                 </div>
                 <h4 className="text-lg font-semibold text-brown mb-2">Rare Specimens</h4>
                 <p className="text-brown opacity-70 text-sm mb-3">Unique and collector-grade gemstones</p>
@@ -663,8 +696,19 @@ export default function Home() {
                   selectedCategory === "Raw Crystals" ? "border-gold shadow-lg scale-105 bg-gold/10" : "border-soft-teal"
                 }`}
               >
-                <div className="aspect-square bg-sage-green rounded-lg mb-4 flex items-center justify-center">
-                  <i className={`fas fa-leaf text-3xl ${selectedCategory === "Raw Crystals" ? "text-gold" : "text-green-600"}`}></i>
+                <div className="aspect-square bg-sage-green rounded-lg mb-4 flex items-center justify-center overflow-hidden relative">
+                  <img 
+                    src="/attached_assets/Smoky quartz_1754296426311.png" 
+                    alt="Raw Crystals - Smoky Quartz" 
+                    className="w-full h-full object-cover rounded-lg hover:scale-110 transition-transform duration-300"
+                    onError={(e) => {
+                      e.currentTarget.style.display = 'none';
+                      e.currentTarget.nextElementSibling.style.display = 'flex';
+                    }}
+                  />
+                  <div className={`hidden w-full h-full items-center justify-center bg-sage-green rounded-lg`}>
+                    <i className={`fas fa-leaf text-3xl ${selectedCategory === "Raw Crystals" ? "text-gold" : "text-green-600"}`}></i>
+                  </div>
                 </div>
                 <h4 className="text-lg font-semibold text-brown mb-2">Raw Crystals</h4>
                 <p className="text-brown opacity-70 text-sm mb-3">Natural unpolished crystal formations</p>
