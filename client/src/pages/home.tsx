@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Layout from "@/components/Layout";
 import ProductCard from "@/components/ProductCard";
 import { type Product } from "@/lib/types";
@@ -7,9 +7,90 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 export default function Home() {
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+  const [currentSlide, setCurrentSlide] = useState(0);
   const { data: products, isLoading, error } = useQuery<Product[]>({
     queryKey: ["/api/products"],
   });
+
+  // Gemstone showcase data using attached images
+  const gemstoneShowcase = [
+    {
+      id: 1,
+      name: "Charoite",
+      image: "/attached_assets/Charoite_1754296426309.png",
+      description: "Rare purple gemstone with silky luster",
+      price: "$28.50",
+      origin: "Siberia, Russia"
+    },
+    {
+      id: 2,
+      name: "Citrine",
+      image: "/attached_assets/Citrine_1754296426309.png",
+      description: "Golden yellow quartz crystal",
+      price: "$19.95",
+      origin: "Brazil"
+    },
+    {
+      id: 3,
+      name: "Phantom Quartz",
+      image: "/attached_assets/Phantom quartz_1754296426310.png",
+      description: "Clear quartz with internal phantom",
+      price: "$24.75",
+      origin: "Arkansas, USA"
+    },
+    {
+      id: 4,
+      name: "Smoky Quartz",
+      image: "/attached_assets/Smoky quartz_1754296426311.png",
+      description: "Natural smoky brown quartz",
+      price: "$29.25",
+      origin: "Madagascar"
+    },
+    {
+      id: 5,
+      name: "Agate",
+      image: "/attached_assets/Agate_1754296426306.png",
+      description: "Banded chalcedony with vibrant colors",
+      price: "$15.95",
+      origin: "Morocco"
+    },
+    {
+      id: 6,
+      name: "Amber Red",
+      image: "/attached_assets/Amber Red_1754296426307.png",
+      description: "Fossilized tree resin with inclusions",
+      price: "$22.50",
+      origin: "Baltic Region"
+    },
+    {
+      id: 7,
+      name: "Aquamarine",
+      image: "/attached_assets/Aquamarine_1754296426308.png",
+      description: "Light blue beryl crystal",
+      price: "$26.75",
+      origin: "Pakistan"
+    }
+  ];
+
+  // Auto-slide functionality
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setCurrentSlide((prev) => (prev + 1) % gemstoneShowcase.length);
+    }, 4000);
+    return () => clearInterval(interval);
+  }, [gemstoneShowcase.length]);
+
+  const nextSlide = () => {
+    setCurrentSlide((prev) => (prev + 1) % gemstoneShowcase.length);
+  };
+
+  const prevSlide = () => {
+    setCurrentSlide((prev) => (prev - 1 + gemstoneShowcase.length) % gemstoneShowcase.length);
+  };
+
+  const goToSlide = (index: number) => {
+    setCurrentSlide(index);
+  };
 
   const categorizeProducts = (products: Product[]) => {
     const categories = {
@@ -106,6 +187,119 @@ export default function Home() {
                   </div>
                 </div>
               </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Gemstone Showcase Carousel */}
+      <section className="py-16 bg-gradient-to-br from-sage-green to-light-blue">
+        <div className="container mx-auto px-4">
+          <div className="text-center mb-12">
+            <h3 className="text-3xl font-serif font-bold text-brown mb-3">Gemstone Showcase</h3>
+            <p className="text-base text-brown opacity-70 max-w-2xl mx-auto">
+              Discover the natural beauty and unique characteristics of our premium gemstone collection
+            </p>
+          </div>
+
+          <div className="relative max-w-6xl mx-auto">
+            {/* Main Carousel Container */}
+            <div className="relative overflow-hidden rounded-2xl shadow-2xl bg-white">
+              <div 
+                className="flex transition-transform duration-700 ease-in-out"
+                style={{ transform: `translateX(-${currentSlide * 100}%)` }}
+              >
+                {gemstoneShowcase.map((gemstone, index) => (
+                  <div key={gemstone.id} className="w-full flex-shrink-0">
+                    <div className="grid lg:grid-cols-2 gap-0 min-h-[500px]">
+                      {/* Image Section */}
+                      <div className="relative bg-gradient-to-br from-cream to-beige flex items-center justify-center p-8">
+                        <div className="relative w-full max-w-md aspect-square">
+                          <img
+                            src={gemstone.image}
+                            alt={gemstone.name}
+                            className="w-full h-full object-contain rounded-xl shadow-lg transform hover:scale-110 transition-transform duration-500"
+                            onError={(e) => {
+                              e.currentTarget.src = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400' viewBox='0 0 400 400'%3E%3Crect width='400' height='400' fill='%23f3f4f6'/%3E%3Ctext x='200' y='200' text-anchor='middle' dy='0.3em' font-family='Arial' font-size='16' fill='%236b7280'%3EGemstone Image%3C/text%3E%3C/svg%3E";
+                            }}
+                          />
+                          <div className="absolute -top-4 -right-4 bg-gold text-white px-3 py-1 rounded-full text-sm font-semibold">
+                            {gemstone.price}
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Content Section */}
+                      <div className="flex items-center justify-center p-8 lg:p-12">
+                        <div className="text-center lg:text-left max-w-md">
+                          <h4 className="text-3xl font-serif font-bold text-brown mb-4">
+                            {gemstone.name}
+                          </h4>
+                          <p className="text-lg text-brown opacity-80 mb-6 leading-relaxed">
+                            {gemstone.description}
+                          </p>
+                          <div className="mb-6">
+                            <div className="flex items-center justify-center lg:justify-start mb-2">
+                              <i className="fas fa-map-marker-alt text-gold mr-2"></i>
+                              <span className="text-brown font-medium">Origin: {gemstone.origin}</span>
+                            </div>
+                            <div className="flex items-center justify-center lg:justify-start">
+                              <i className="fas fa-certificate text-gold mr-2"></i>
+                              <span className="text-brown opacity-70">Certified Authentic</span>
+                            </div>
+                          </div>
+                          <div className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
+                            <button className="bg-gold text-white px-6 py-3 rounded-lg hover:bg-bronze transition-colors duration-300 font-semibold">
+                              <i className="fas fa-shopping-cart mr-2"></i>
+                              Add to Cart
+                            </button>
+                            <button className="border-2 border-gold text-gold px-6 py-3 rounded-lg hover:bg-gold hover:text-white transition-colors duration-300 font-semibold">
+                              <i className="fas fa-eye mr-2"></i>
+                              View Details
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Navigation Arrows */}
+            <button 
+              onClick={prevSlide}
+              className="absolute left-4 top-1/2 transform -translate-y-1/2 bg-white/90 hover:bg-white text-brown p-3 rounded-full shadow-lg transition-all duration-300 hover:scale-110 z-10"
+            >
+              <i className="fas fa-chevron-left text-xl"></i>
+            </button>
+            <button 
+              onClick={nextSlide}
+              className="absolute right-4 top-1/2 transform -translate-y-1/2 bg-white/90 hover:bg-white text-brown p-3 rounded-full shadow-lg transition-all duration-300 hover:scale-110 z-10"
+            >
+              <i className="fas fa-chevron-right text-xl"></i>
+            </button>
+
+            {/* Slide Indicators */}
+            <div className="flex justify-center mt-8 space-x-3">
+              {gemstoneShowcase.map((_, index) => (
+                <button
+                  key={index}
+                  onClick={() => goToSlide(index)}
+                  className={`w-3 h-3 rounded-full transition-all duration-300 ${
+                    index === currentSlide 
+                      ? "bg-gold scale-125" 
+                      : "bg-white/60 hover:bg-white/80"
+                  }`}
+                />
+              ))}
+            </div>
+
+            {/* Slide Counter */}
+            <div className="text-center mt-4">
+              <span className="text-brown opacity-70 text-sm">
+                {currentSlide + 1} of {gemstoneShowcase.length}
+              </span>
             </div>
           </div>
         </div>
