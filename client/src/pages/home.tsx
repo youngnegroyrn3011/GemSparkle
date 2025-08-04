@@ -402,7 +402,7 @@ export default function Home() {
       </section>
 
       {/* Footer */}
-      <footer className="bg-gradient-to-r from-dusty-pink via-light-blue to-soft-teal py-12">
+      <footer className="bg-dusty-pink py-12">
         <div className="container mx-auto px-4">
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
             <div>
