@@ -51,7 +51,7 @@ export class MemStorage implements IStorage {
         id: "charoite",
         name: "Charoite Pair",
         description: "Exceptional rare charoite pair showcasing the signature lavender-purple swirls unique to Siberian deposits. These specimens feature chatoyant silky luster with intricate feathery patterns. Known as the 'Stone of Transformation' - perfect for collectors seeking rare metaphysical pieces. Size: 3-4cm each. Hardness: 5-6 Mohs.",
-        price: 32000, // $320.00 in cents
+        price: 2850, // $28.50 in cents
         imageUrl: "/attached_assets/Charoite_1754296426309.png",
         stock: false, // Out of stock as shown in design
         category: "Rare Specimens",
@@ -61,7 +61,7 @@ export class MemStorage implements IStorage {
         id: "citrine",
         name: "Citrine Collection",
         description: "Premium heat-treated Brazilian citrine collection featuring golden honey tones with exceptional clarity. November birthstone associated with wealth manifestation and solar plexus chakra healing. Natural points and tumbled stones included. Origin: Brazil. Heat-enhanced for deeper golden color. Size range: 2-5cm.",
-        price: 22500, // $225.00 in cents
+        price: 1995, // $19.95 in cents
         imageUrl: "/attached_assets/Citrine_1754296426309.png",
         stock: true,
         category: "Birthstones",
@@ -71,7 +71,7 @@ export class MemStorage implements IStorage {
         id: "phantom-quartz",
         name: "Phantom Quartz",
         description: "Museum-quality phantom quartz displaying distinct chlorite phantoms within clear quartz matrix. These green mineral inclusions create visible 'ghosts' showing ancient growth patterns over millions of years. Arkansas origin. Perfect for meditation and energy work. Specimen grade clarity. Size: 6-8cm tall.",
-        price: 18000, // $180.00 in cents
+        price: 2475, // $24.75 in cents
         imageUrl: "/attached_assets/Phantom quartz_1754296426310.png",
         stock: true,
         category: "Raw Crystals",
@@ -81,7 +81,7 @@ export class MemStorage implements IStorage {
         id: "smoky-quartz",
         name: "Smoky Quartz Trio",
         description: "Stunning smoky quartz crystal trio from the Swiss Alps featuring natural irradiation-induced coloring from pale gray to deep cognac. Double-terminated points with excellent transparency and minimal inclusions. Powerful grounding crystals for root chakra work and electromagnetic protection. Collector-grade specimens. Combined weight: 450g.",
-        price: 39500, // $395.00 in cents
+        price: 2925, // $29.25 in cents
         imageUrl: "/attached_assets/Smoky quartz_1754296426311.png",
         stock: true,
         category: "Healing Stones",
