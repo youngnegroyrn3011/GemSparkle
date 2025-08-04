@@ -10,11 +10,16 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 export default function Admin() {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
+  const [showAddProduct, setShowAddProduct] = useState(false);
+  const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -44,6 +49,28 @@ export default function Admin() {
     },
   });
 
+  const addProductMutation = useMutation({
+    mutationFn: async (productData: any) => {
+      const response = await apiRequest("POST", "/api/products", productData);
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/products"] });
+      setShowAddProduct(false);
+      toast({
+        title: "Success",
+        description: "Product added successfully",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to add product",
+        variant: "destructive",
+      });
+    },
+  });
+
   const updateProductMutation = useMutation({
     mutationFn: async ({ id, updates }: { id: string; updates: Partial<Product> }) => {
       const response = await apiRequest("PATCH", `/api/products/${id}`, updates);
@@ -51,6 +78,7 @@ export default function Admin() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/products"] });
+      setEditingProduct(null);
       toast({
         title: "Success",
         description: "Product updated successfully",
@@ -60,6 +88,27 @@ export default function Admin() {
       toast({
         title: "Error",
         description: "Failed to update product",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const deleteProductMutation = useMutation({
+    mutationFn: async (productId: string) => {
+      const response = await apiRequest("DELETE", `/api/products/${productId}`);
+      return response;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/products"] });
+      toast({
+        title: "Success",
+        description: "Product deleted successfully",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to delete product",
         variant: "destructive",
       });
     },
@@ -75,6 +124,118 @@ export default function Admin() {
       id: productId,
       updates: { stock: !currentStock },
     });
+  };
+
+  const ProductForm = ({ product, onSubmit, isEditing = false }: {
+    product?: Product;
+    onSubmit: (data: any) => void;
+    isEditing?: boolean;
+  }) => {
+    const [formData, setFormData] = useState({
+      name: product?.name || "",
+      description: product?.description || "",
+      price: product ? (product.price / 100).toString() : "",
+      imageUrl: product?.imageUrl || "",
+      category: product?.category || "",
+      stock: product?.stock ?? true,
+    });
+
+    const handleSubmit = (e: React.FormEvent) => {
+      e.preventDefault();
+      onSubmit({
+        ...formData,
+        price: Math.round(parseFloat(formData.price) * 100), // Convert to cents
+      });
+    };
+
+    const categories = ["Healing Stones", "Birthstones", "Rare Specimens", "Raw Crystals"];
+
+    return (
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <div>
+          <Label htmlFor="name">Product Name</Label>
+          <Input
+            id="name"
+            value={formData.name}
+            onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+            placeholder="e.g., Amethyst Crystal"
+            required
+          />
+        </div>
+
+        <div>
+          <Label htmlFor="description">Description</Label>
+          <Textarea
+            id="description"
+            value={formData.description}
+            onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+            placeholder="Detailed description of the gemstone, its properties, origin, etc."
+            rows={4}
+            required
+          />
+        </div>
+
+        <div className="grid grid-cols-2 gap-4">
+          <div>
+            <Label htmlFor="price">Price (USD)</Label>
+            <Input
+              id="price"
+              type="number"
+              step="0.01"
+              min="0"
+              max="999.99"
+              value={formData.price}
+              onChange={(e) => setFormData({ ...formData, price: e.target.value })}
+              placeholder="29.99"
+              required
+            />
+          </div>
+
+          <div>
+            <Label htmlFor="category">Category</Label>
+            <Select value={formData.category} onValueChange={(value) => setFormData({ ...formData, category: value })}>
+              <SelectTrigger>
+                <SelectValue placeholder="Select category" />
+              </SelectTrigger>
+              <SelectContent>
+                {categories.map((cat) => (
+                  <SelectItem key={cat} value={cat}>{cat}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+
+        <div>
+          <Label htmlFor="imageUrl">Image URL</Label>
+          <Input
+            id="imageUrl"
+            value={formData.imageUrl}
+            onChange={(e) => setFormData({ ...formData, imageUrl: e.target.value })}
+            placeholder="/attached_assets/your-image.png"
+            required
+          />
+          <p className="text-xs text-brown opacity-60 mt-1">
+            Upload your image to attached_assets folder and reference it here
+          </p>
+        </div>
+
+        <div className="flex items-center space-x-2">
+          <Switch
+            id="stock"
+            checked={formData.stock}
+            onCheckedChange={(checked) => setFormData({ ...formData, stock: checked })}
+          />
+          <Label htmlFor="stock">In Stock</Label>
+        </div>
+
+        <div className="flex justify-end space-x-2 pt-4">
+          <Button type="submit" className="bg-gold hover:bg-bronze text-white">
+            {isEditing ? "Update Product" : "Add Product"}
+          </Button>
+        </div>
+      </form>
+    );
   };
 
   if (!isLoggedIn) {
@@ -187,7 +348,22 @@ export default function Admin() {
           {/* Product Management */}
           <Card>
             <CardHeader>
-              <CardTitle className="text-brown">Product Inventory</CardTitle>
+              <div className="flex justify-between items-center">
+                <CardTitle className="text-brown">Product Inventory</CardTitle>
+                <Dialog open={showAddProduct} onOpenChange={setShowAddProduct}>
+                  <DialogTrigger asChild>
+                    <Button className="bg-gold hover:bg-bronze text-white">
+                      <i className="fas fa-plus mr-2"></i>Add New Product
+                    </Button>
+                  </DialogTrigger>
+                  <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+                    <DialogHeader>
+                      <DialogTitle className="text-brown">Add New Product</DialogTitle>
+                    </DialogHeader>
+                    <ProductForm onSubmit={(data) => addProductMutation.mutate(data)} />
+                  </DialogContent>
+                </Dialog>
+              </div>
             </CardHeader>
             <CardContent>
               {isLoading ? (
@@ -201,34 +377,80 @@ export default function Admin() {
               ) : (
                 <div className="space-y-4">
                   {products?.map((product) => (
-                    <div key={product.id} className="flex items-center justify-between p-4 border border-beige rounded-lg bg-white">
-                      <div className="flex items-center space-x-4">
-                        <img
-                          src={product.imageUrl}
-                          alt={product.name}
-                          className="w-16 h-16 object-cover rounded-lg"
-                        />
-                        <div>
-                          <h4 className="font-semibold text-brown">{product.name}</h4>
-                          <p className="text-sm text-brown opacity-70">{product.category}</p>
-                          <p className="font-bold text-gold">${(product.price / 100).toFixed(2)}</p>
+                    <div key={product.id} className="p-4 border border-beige rounded-lg bg-white">
+                      <div className="flex items-start justify-between">
+                        <div className="flex items-center space-x-4 flex-1">
+                          <img
+                            src={product.imageUrl}
+                            alt={product.name}
+                            className="w-16 h-16 object-cover rounded-lg"
+                          />
+                          <div className="flex-1">
+                            <h4 className="font-semibold text-brown text-lg">{product.name}</h4>
+                            <p className="text-sm text-brown opacity-70 mb-1">{product.category}</p>
+                            <p className="text-sm text-brown opacity-80 mb-2 line-clamp-2">{product.description}</p>
+                            <p className="font-bold text-gold text-lg">${(product.price / 100).toFixed(2)}</p>
+                          </div>
+                        </div>
+                        <div className="flex items-center space-x-2 ml-4">
+                          <Badge variant={product.stock ? "default" : "destructive"} className="mb-2">
+                            {product.stock ? "In Stock" : "Out of Stock"}
+                          </Badge>
                         </div>
                       </div>
-                      <div className="flex items-center space-x-4">
-                        <div className="flex items-center space-x-2">
-                          <Label htmlFor={`stock-${product.id}`} className="text-sm">
-                            {product.stock ? "In Stock" : "Out of Stock"}
-                          </Label>
-                          <Switch
-                            id={`stock-${product.id}`}
-                            checked={product.stock}
-                            onCheckedChange={() => handleStockToggle(product.id, product.stock)}
-                            disabled={updateProductMutation.isPending}
-                          />
+                      
+                      <div className="flex items-center justify-between mt-4 pt-4 border-t border-beige">
+                        <div className="flex items-center space-x-4">
+                          <div className="flex items-center space-x-2">
+                            <Label htmlFor={`stock-${product.id}`} className="text-sm">
+                              Stock Status:
+                            </Label>
+                            <Switch
+                              id={`stock-${product.id}`}
+                              checked={product.stock}
+                                onCheckedChange={() => handleStockToggle(product.id, product.stock)}
+                              disabled={updateProductMutation.isPending}
+                            />
+                          </div>
                         </div>
-                        <Badge variant={product.stock ? "default" : "destructive"}>
-                          {product.stock ? "Available" : "Unavailable"}
-                        </Badge>
+                        
+                        <div className="flex items-center space-x-2">
+                          <Dialog open={editingProduct?.id === product.id} onOpenChange={(open) => !open && setEditingProduct(null)}>
+                            <DialogTrigger asChild>
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={() => setEditingProduct(product)}
+                                className="text-brown border-brown hover:bg-beige"
+                              >
+                                <i className="fas fa-edit mr-1"></i>Edit
+                              </Button>
+                            </DialogTrigger>
+                            <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+                              <DialogHeader>
+                                <DialogTitle className="text-brown">Edit Product</DialogTitle>
+                              </DialogHeader>
+                              <ProductForm 
+                                product={product}
+                                onSubmit={(data) => updateProductMutation.mutate({ id: product.id, updates: data })}
+                                isEditing={true}
+                              />
+                            </DialogContent>
+                          </Dialog>
+                          
+                          <Button 
+                            size="sm" 
+                            variant="outline"
+                            className="text-red-600 border-red-300 hover:bg-red-50"
+                            onClick={() => {
+                              if (confirm(`Are you sure you want to delete "${product.name}"?`)) {
+                                deleteProductMutation.mutate(product.id);
+                              }
+                            }}
+                          >
+                            <i className="fas fa-trash mr-1"></i>Delete
+                          </Button>
+                        </div>
                       </div>
                     </div>
                   ))}
