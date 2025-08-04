@@ -361,7 +361,7 @@ export default function Home() {
       </section>
 
       {/* Contact Information & Footer - inspired by silverandgem */}
-      <section className="py-16 bg-light-blue border-t border-soft-teal">
+      <section className="py-16 bg-gradient-to-r from-dusty-pink via-light-blue to-soft-teal border-t border-soft-teal">
         <div className="container mx-auto px-4">
           <div className="text-center mb-12">
             <h3 className="text-2xl font-serif font-bold text-brown mb-3">Contact Our Gemstone Experts</h3>
