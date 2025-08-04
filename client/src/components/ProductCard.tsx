@@ -4,6 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { useCart } from "@/hooks/useCart";
 import { useToast } from "@/hooks/use-toast";
 import { useLanguage } from "@/hooks/useLanguage";
+import { useCurrency } from "@/hooks/useCurrency";
 import { ProductImageGallery } from "./ProductImageGallery";
 
 interface ProductCardProps {
@@ -14,6 +15,7 @@ export default function ProductCard({ product }: ProductCardProps) {
   const { addToCart } = useCart();
   const { toast } = useToast();
   const { t } = useLanguage();
+  const { formatPrice } = useCurrency();
 
   const handleAddToCart = () => {
     if (!product.stock) {
@@ -66,7 +68,7 @@ export default function ProductCard({ product }: ProductCardProps) {
         
         <div className="flex justify-between items-center">
           <span className="text-xl font-bold text-brown">
-            ${(product.price / 100).toFixed(2)}
+            {formatPrice(product.price / 100)}
           </span>
           <Button
             onClick={handleAddToCart}

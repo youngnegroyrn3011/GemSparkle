@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import CartModal from "./CartModal";
 import AdminModal from "./AdminModal";
 import { LanguageSelector } from "./LanguageSelector";
+import { CurrencySelector } from "./CurrencySelector";
 import { useCart } from "@/hooks/useCart";
 import { useLanguage } from "@/hooks/useLanguage";
 // Note: logoImage import removed since we'll use direct URL path
@@ -75,9 +76,10 @@ export default function Layout({ children }: LayoutProps) {
               </button>
             </nav>
 
-            {/* Language, Cart & Admin */}
+            {/* Language, Currency, Cart & Admin */}
             <div className="flex items-center space-x-2">
               <LanguageSelector variant="header" />
+              <CurrencySelector />
               <Button
                 variant="ghost"
                 onClick={() => setCartOpen(true)}

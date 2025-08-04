@@ -4,6 +4,7 @@ import Layout from "@/components/Layout";
 import ProductCard from "@/components/ProductCard";
 import { LanguageSelector } from "@/components/LanguageSelector";
 import { useLanguage } from "@/hooks/useLanguage";
+import { useCurrency } from "@/hooks/useCurrency";
 import { type Product } from "@/lib/types";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
@@ -28,6 +29,7 @@ export default function Home() {
   const [isWholesaleDialogOpen, setIsWholesaleDialogOpen] = useState(false);
   const { t } = useLanguage();
   const { toast } = useToast();
+  const { formatPrice } = useCurrency();
   const { data: products, isLoading, error } = useQuery<Product[]>({
     queryKey: ["/api/products"],
   });
@@ -110,7 +112,7 @@ export default function Home() {
       name: "Charoite",
       image: "/attached_assets/Charoite_1754296426309.png",
       description: "Rare purple gemstone with silky luster",
-      price: "$28.50",
+      price: 28.50,
       origin: "Siberia, Russia"
     },
     {
@@ -118,7 +120,7 @@ export default function Home() {
       name: "Citrine",
       image: "/attached_assets/Citrine_1754296426309.png",
       description: "Golden yellow quartz crystal",
-      price: "$19.95",
+      price: 19.95,
       origin: "Brazil"
     },
     {
@@ -126,7 +128,7 @@ export default function Home() {
       name: "Phantom Quartz",
       image: "/attached_assets/Phantom quartz_1754296426310.png",
       description: "Clear quartz with internal phantom",
-      price: "$24.75",
+      price: 24.75,
       origin: "Arkansas, USA"
     },
     {
@@ -134,7 +136,7 @@ export default function Home() {
       name: "Smoky Quartz",
       image: "/attached_assets/Smoky quartz_1754296426311.png",
       description: "Natural smoky brown quartz",
-      price: "$29.25",
+      price: 29.25,
       origin: "Madagascar"
     },
     {
@@ -142,7 +144,7 @@ export default function Home() {
       name: "Agate",
       image: "/attached_assets/Agate_1754296426306.png",
       description: "Banded chalcedony with vibrant colors",
-      price: "$15.95",
+      price: 15.95,
       origin: "Morocco"
     },
     {
@@ -150,7 +152,7 @@ export default function Home() {
       name: "Amber Red",
       image: "/attached_assets/Amber Red_1754296426307.png",
       description: "Fossilized tree resin with inclusions",
-      price: "$22.50",
+      price: 22.50,
       origin: "Baltic Region"
     },
     {
@@ -158,7 +160,7 @@ export default function Home() {
       name: "Aquamarine",
       image: "/attached_assets/Aquamarine_1754296426308.png",
       description: "Light blue beryl crystal",
-      price: "$26.75",
+      price: 26.75,
       origin: "Pakistan"
     }
   ];
@@ -349,7 +351,7 @@ export default function Home() {
                             }}
                           />
                           <div className="absolute -top-4 -right-4 bg-gold text-white px-3 py-1 rounded-full text-sm font-semibold">
-                            {gemstone.price}
+                            {formatPrice(gemstone.price)}
                           </div>
                         </div>
                       </div>
