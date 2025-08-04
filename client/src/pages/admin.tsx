@@ -4,6 +4,7 @@ import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import Layout from "@/components/Layout";
 import { type Product } from "@/lib/types";
+import { ProductImageManager } from "../components/ProductImageManager";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -13,6 +14,7 @@ import { Switch } from "@/components/ui/switch";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 export default function Admin() {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
@@ -20,6 +22,7 @@ export default function Admin() {
   const [password, setPassword] = useState("");
   const [showAddProduct, setShowAddProduct] = useState(false);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
+  const [selectedProductForImages, setSelectedProductForImages] = useState<Product | null>(null);
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -293,8 +296,17 @@ export default function Admin() {
         <div className="container mx-auto px-4">
           <div className="mb-8">
             <h1 className="text-4xl font-serif font-bold text-brown mb-2">Admin Dashboard</h1>
-            <p className="text-brown opacity-70">Manage your gemstone inventory</p>
+            <p className="text-brown opacity-70">Manage your gemstone inventory and photo galleries</p>
           </div>
+
+          <Tabs defaultValue="products" className="w-full">
+            <TabsList className="grid w-full grid-cols-2 mb-6">
+              <TabsTrigger value="products">Product Management</TabsTrigger>
+              <TabsTrigger value="images">Photo Galleries</TabsTrigger>
+            </TabsList>
+
+            <TabsContent value="products">
+            {/* Original product management content */}
 
           {/* Stats Cards */}
           <div className="grid md:grid-cols-3 gap-6 mb-8">
@@ -458,6 +470,80 @@ export default function Admin() {
               )}
             </CardContent>
           </Card>
+            </TabsContent>
+
+            <TabsContent value="images">
+              {/* Photo Gallery Management */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-brown">Photo Gallery Management</CardTitle>
+                  <p className="text-brown opacity-70">
+                    Select a product to manage its photo gallery
+                  </p>
+                </CardHeader>
+                <CardContent>
+                  {!selectedProductForImages ? (
+                    <div className="space-y-4">
+                      <p className="text-center text-brown opacity-60">
+                        Choose a product to manage its photos
+                      </p>
+                      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                        {products?.map((product) => (
+                          <Card 
+                            key={product.id} 
+                            className="cursor-pointer hover:shadow-lg transition-shadow"
+                            onClick={() => setSelectedProductForImages(product)}
+                          >
+                            <CardContent className="p-4">
+                              <div className="flex items-center gap-3">
+                                <img 
+                                  src={product.imageUrl} 
+                                  alt={product.name}
+                                  className="w-12 h-12 object-cover rounded"
+                                />
+                                <div>
+                                  <h3 className="font-medium text-brown">{product.name}</h3>
+                                  <p className="text-sm text-brown opacity-60">{product.category}</p>
+                                </div>
+                              </div>
+                            </CardContent>
+                          </Card>
+                        ))}
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="space-y-4">
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-3">
+                          <img 
+                            src={selectedProductForImages.imageUrl} 
+                            alt={selectedProductForImages.name}
+                            className="w-12 h-12 object-cover rounded"
+                          />
+                          <div>
+                            <h3 className="font-medium text-brown">{selectedProductForImages.name}</h3>
+                            <p className="text-sm text-brown opacity-60">{selectedProductForImages.category}</p>
+                          </div>
+                        </div>
+                        <Button 
+                          variant="outline" 
+                          onClick={() => setSelectedProductForImages(null)}
+                          className="text-brown border-brown"
+                        >
+                          ← Back to Products
+                        </Button>
+                      </div>
+                      
+                      <ProductImageManager 
+                        productId={selectedProductForImages.id}
+                        productName={selectedProductForImages.name}
+                      />
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            </TabsContent>
+          </Tabs>
         </div>
       </div>
     </Layout>

@@ -6,7 +6,9 @@ import {
   type Order,
   type InsertOrder,
   type Admin,
-  type InsertAdmin
+  type InsertAdmin,
+  type ProductImage,
+  type InsertProductImage
 } from "@shared/schema";
 import { randomUUID } from "crypto";
 
@@ -33,6 +35,13 @@ export interface IStorage {
   // Admin
   getAdminByUsername(username: string): Promise<Admin | undefined>;
   createAdmin(admin: InsertAdmin): Promise<Admin>;
+  
+  // Product Images
+  getProductImages(productId: string): Promise<ProductImage[]>;
+  addProductImage(image: InsertProductImage): Promise<ProductImage>;
+  updateProductImage(id: string, updates: Partial<InsertProductImage>): Promise<ProductImage | undefined>;
+  deleteProductImage(id: string): Promise<boolean>;
+  reorderProductImages(productId: string, imageIds: string[]): Promise<void>;
 }
 
 export class MemStorage implements IStorage {
@@ -40,6 +49,8 @@ export class MemStorage implements IStorage {
   private cartItems: Map<string, CartItem> = new Map();
   private orders: Map<string, Order> = new Map();
   private admins: Map<string, Admin> = new Map();
+  private productImages: Map<string, ProductImage> = new Map();
+  private productImages: Map<string, ProductImage> = new Map();
 
   constructor() {
     this.initializeData();
@@ -219,6 +230,47 @@ export class MemStorage implements IStorage {
     };
     this.admins.set(id, admin);
     return admin;
+  }
+
+  // Product Images methods
+  async getProductImages(productId: string): Promise<ProductImage[]> {
+    const images = Array.from(this.productImages.values())
+      .filter(image => image.productId === productId)
+      .sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0));
+    return images;
+  }
+
+  async addProductImage(image: InsertProductImage): Promise<ProductImage> {
+    const id = randomUUID();
+    const newImage: ProductImage = {
+      ...image,
+      id,
+      createdAt: new Date(),
+    };
+    this.productImages.set(id, newImage);
+    return newImage;
+  }
+
+  async updateProductImage(id: string, updates: Partial<InsertProductImage>): Promise<ProductImage | undefined> {
+    const image = this.productImages.get(id);
+    if (!image) return undefined;
+    
+    const updatedImage: ProductImage = { ...image, ...updates };
+    this.productImages.set(id, updatedImage);
+    return updatedImage;
+  }
+
+  async deleteProductImage(id: string): Promise<boolean> {
+    return this.productImages.delete(id);
+  }
+
+  async reorderProductImages(productId: string, imageIds: string[]): Promise<void> {
+    imageIds.forEach((imageId, index) => {
+      const image = this.productImages.get(imageId);
+      if (image && image.productId === productId) {
+        this.productImages.set(imageId, { ...image, sortOrder: index });
+      }
+    });
   }
 }
 

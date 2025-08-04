@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useCart } from "@/hooks/useCart";
 import { useToast } from "@/hooks/use-toast";
+import { ProductImageGallery } from "./ProductImageGallery";
 
 interface ProductCardProps {
   product: Product;
@@ -36,20 +37,12 @@ export default function ProductCard({ product }: ProductCardProps) {
 
   return (
     <div className="product-card bg-white rounded-lg overflow-hidden shadow-sm hover:shadow-md transition-all duration-300 border border-soft-teal">
-      <div className="relative aspect-square overflow-hidden bg-white">
-        <img
-          src={product.imageUrl}
-          alt={product.name}
-          className="w-full h-full object-cover hover:scale-110 transition-transform duration-500"
-        />
-        {/* Overlay for enhanced visual appeal */}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent opacity-0 hover:opacity-100 transition-opacity duration-300"></div>
-        
-        {/* Professional photo-style watermark */}
-        <div className="absolute bottom-2 right-2 bg-white/80 backdrop-blur-sm rounded px-2 py-1">
-          <span className="text-xs font-medium text-brown">Gem Passion</span>
-        </div>
-      </div>
+      <ProductImageGallery
+        productId={product.id}
+        productName={product.name}
+        fallbackImage={product.imageUrl}
+        className="relative aspect-square"
+      />
       <div className="p-6">
         <div className="flex justify-between items-start mb-3">
           <h4 className="text-xl font-serif font-semibold text-brown">{product.name}</h4>

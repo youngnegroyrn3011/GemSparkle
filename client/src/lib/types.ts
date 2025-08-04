@@ -8,6 +8,8 @@ import type {
   InsertOrder,
   Admin,
   InsertAdmin,
+  ProductImage,
+  InsertProductImage,
 } from "@shared/schema";
 
 export type {
@@ -19,6 +21,8 @@ export type {
   InsertOrder,
   Admin,
   InsertAdmin,
+  ProductImage,
+  InsertProductImage,
 };
 
 // Additional frontend-specific types

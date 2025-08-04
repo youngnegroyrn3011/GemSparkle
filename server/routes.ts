@@ -2,7 +2,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 // import { createPaypalOrder, capturePaypalOrder, loadPaypalDefault } from "./paypal";
-import { insertProductSchema, insertCartItemSchema, insertOrderSchema } from "@shared/schema";
+import { insertProductSchema, insertCartItemSchema, insertOrderSchema, insertProductImageSchema } from "@shared/schema";
 import { z } from "zod";
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -84,6 +84,78 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error deleting product:", error);
       res.status(500).json({ message: "Failed to delete product" });
+    }
+  });
+
+  // Product Images routes
+  app.get("/api/products/:id/images", async (req, res) => {
+    try {
+      const images = await storage.getProductImages(req.params.id);
+      res.json(images);
+    } catch (error) {
+      console.error("Error fetching product images:", error);
+      res.status(500).json({ message: "Failed to fetch product images" });
+    }
+  });
+
+  app.post("/api/products/:id/images", async (req, res) => {
+    try {
+      const imageData = insertProductImageSchema.parse({
+        ...req.body,
+        productId: req.params.id
+      });
+      const image = await storage.addProductImage(imageData);
+      res.status(201).json(image);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid image data", errors: error.errors });
+      }
+      console.error("Error adding product image:", error);
+      res.status(500).json({ message: "Failed to add product image" });
+    }
+  });
+
+  app.patch("/api/product-images/:id", async (req, res) => {
+    try {
+      const updates = insertProductImageSchema.partial().parse(req.body);
+      const image = await storage.updateProductImage(req.params.id, updates);
+      if (!image) {
+        return res.status(404).json({ message: "Product image not found" });
+      }
+      res.json(image);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid image data", errors: error.errors });
+      }
+      console.error("Error updating product image:", error);
+      res.status(500).json({ message: "Failed to update product image" });
+    }
+  });
+
+  app.delete("/api/product-images/:id", async (req, res) => {
+    try {
+      const success = await storage.deleteProductImage(req.params.id);
+      if (!success) {
+        return res.status(404).json({ message: "Product image not found" });
+      }
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error deleting product image:", error);
+      res.status(500).json({ message: "Failed to delete product image" });
+    }
+  });
+
+  app.put("/api/products/:id/images/reorder", async (req, res) => {
+    try {
+      const { imageIds } = req.body;
+      if (!Array.isArray(imageIds)) {
+        return res.status(400).json({ message: "imageIds must be an array" });
+      }
+      await storage.reorderProductImages(req.params.id, imageIds);
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error reordering product images:", error);
+      res.status(500).json({ message: "Failed to reorder product images" });
     }
   });
 
