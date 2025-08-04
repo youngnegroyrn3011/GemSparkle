@@ -192,28 +192,28 @@ export default function Home() {
 
             {/* Visual Feature */}
             <div className="relative">
-              <div className="bg-gradient-to-br from-gold to-bronze rounded-2xl p-8 text-white">
+              <div className="bg-gradient-to-br from-gold to-bronze rounded-2xl p-8 text-brown">
                 <div className="text-center space-y-6">
                   <div className="w-20 h-20 mx-auto bg-white/20 rounded-full flex items-center justify-center">
-                    <i className="fas fa-gem text-4xl"></i>
+                    <i className="fas fa-gem text-4xl text-brown"></i>
                   </div>
-                  <h4 className="text-2xl font-serif font-bold">Quality Guarantee</h4>
-                  <p className="opacity-90 leading-relaxed">
+                  <h4 className="text-2xl font-serif font-bold text-brown">Quality Guarantee</h4>
+                  <p className="opacity-90 leading-relaxed text-brown">
                     Every gemstone in our collection comes with detailed certification including origin, 
                     treatment history, and authenticity verification from certified gemologists.
                   </p>
                   <div className="grid grid-cols-3 gap-4 text-center">
                     <div>
-                      <div className="text-2xl font-bold">100%</div>
-                      <div className="text-sm opacity-80">Authentic</div>
+                      <div className="text-2xl font-bold text-brown">100%</div>
+                      <div className="text-sm opacity-80 text-brown">Authentic</div>
                     </div>
                     <div>
-                      <div className="text-2xl font-bold">15+</div>
-                      <div className="text-sm opacity-80">Countries</div>
+                      <div className="text-2xl font-bold text-brown">15+</div>
+                      <div className="text-sm opacity-80 text-brown">Countries</div>
                     </div>
                     <div>
-                      <div className="text-2xl font-bold">500+</div>
-                      <div className="text-sm opacity-80">Specimens</div>
+                      <div className="text-2xl font-bold text-brown">500+</div>
+                      <div className="text-sm opacity-80 text-brown">Specimens</div>
                     </div>
                   </div>
                 </div>
