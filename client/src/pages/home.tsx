@@ -402,48 +402,48 @@ export default function Home() {
       </section>
 
       {/* Footer */}
-      <footer className="bg-brown text-white py-12">
+      <footer className="bg-gradient-to-r from-dusty-pink via-light-blue to-soft-teal py-12">
         <div className="container mx-auto px-4">
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
             <div>
-              <h4 className="text-xl font-serif font-bold mb-4 text-gold">Gem Passion</h4>
-              <p className="text-sm opacity-80 leading-relaxed">
+              <h4 className="text-xl font-serif font-bold mb-4 text-brown">Gem Passion</h4>
+              <p className="text-sm text-brown opacity-80 leading-relaxed">
                 Premium gemstones and crystals sourced from around the world, each piece carefully selected for authenticity and quality.
               </p>
             </div>
 
             <div>
-              <h5 className="font-semibold mb-4">Collections</h5>
-              <ul className="space-y-2 text-sm opacity-80">
-                <li><a href="#" className="hover:text-gold transition-colors">Healing Stones</a></li>
-                <li><a href="#" className="hover:text-gold transition-colors">Birthstones</a></li>
-                <li><a href="#" className="hover:text-gold transition-colors">Rare Specimens</a></li>
-                <li><a href="#" className="hover:text-gold transition-colors">Raw Crystals</a></li>
+              <h5 className="font-semibold mb-4 text-brown">Collections</h5>
+              <ul className="space-y-2 text-sm text-brown opacity-80">
+                <li><a href="#" className="hover:text-bronze transition-colors">Healing Stones</a></li>
+                <li><a href="#" className="hover:text-bronze transition-colors">Birthstones</a></li>
+                <li><a href="#" className="hover:text-bronze transition-colors">Rare Specimens</a></li>
+                <li><a href="#" className="hover:text-bronze transition-colors">Raw Crystals</a></li>
               </ul>
             </div>
 
             <div>
-              <h5 className="font-semibold mb-4">Customer Care</h5>
-              <ul className="space-y-2 text-sm opacity-80">
-                <li><a href="#" className="hover:text-gold transition-colors">Authentication</a></li>
-                <li><a href="#" className="hover:text-gold transition-colors">Care Instructions</a></li>
-                <li><a href="#" className="hover:text-gold transition-colors">Return Policy</a></li>
-                <li><a href="#" className="hover:text-gold transition-colors">Gemstone Guide</a></li>
+              <h5 className="font-semibold mb-4 text-brown">Customer Care</h5>
+              <ul className="space-y-2 text-sm text-brown opacity-80">
+                <li><a href="#" className="hover:text-bronze transition-colors">Authentication</a></li>
+                <li><a href="#" className="hover:text-bronze transition-colors">Care Instructions</a></li>
+                <li><a href="#" className="hover:text-bronze transition-colors">Return Policy</a></li>
+                <li><a href="#" className="hover:text-bronze transition-colors">Gemstone Guide</a></li>
               </ul>
             </div>
 
             <div>
-              <h5 className="font-semibold mb-4">Quality Guarantee</h5>
+              <h5 className="font-semibold mb-4 text-brown">Quality Guarantee</h5>
               <div className="space-y-3">
-                <div className="flex items-center text-sm opacity-80">
+                <div className="flex items-center text-sm text-brown opacity-80">
                   <i className="fas fa-shield-alt mr-2 text-gold"></i>
                   100% Authentic Gemstones
                 </div>
-                <div className="flex items-center text-sm opacity-80">
+                <div className="flex items-center text-sm text-brown opacity-80">
                   <i className="fas fa-certificate mr-2 text-gold"></i>
                   Professional Certification
                 </div>
-                <div className="flex items-center text-sm opacity-80">
+                <div className="flex items-center text-sm text-brown opacity-80">
                   <i className="fas fa-shipping-fast mr-2 text-gold"></i>
                   Secure Worldwide Shipping
                 </div>
@@ -451,8 +451,8 @@ export default function Home() {
             </div>
           </div>
 
-          <div className="border-t border-bronze mt-8 pt-8 text-center">
-            <p className="text-sm opacity-70">
+          <div className="border-t border-soft-teal mt-8 pt-8 text-center">
+            <p className="text-sm text-brown opacity-70">
               © 2025 Gem Passion. All rights reserved. • Premium Gemstones & Crystals
             </p>
           </div>
