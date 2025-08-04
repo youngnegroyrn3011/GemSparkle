@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useCart } from "@/hooks/useCart";
 import { useToast } from "@/hooks/use-toast";
+import { useLanguage } from "@/hooks/useLanguage";
 import { ProductImageGallery } from "./ProductImageGallery";
 
 interface ProductCardProps {
@@ -12,11 +13,12 @@ interface ProductCardProps {
 export default function ProductCard({ product }: ProductCardProps) {
   const { addToCart } = useCart();
   const { toast } = useToast();
+  const { t } = useLanguage();
 
   const handleAddToCart = () => {
     if (!product.stock) {
       toast({
-        title: "Out of Stock",
+        title: t.outOfStock,
         description: "This product is currently out of stock",
         variant: "destructive",
       });
@@ -47,7 +49,7 @@ export default function ProductCard({ product }: ProductCardProps) {
         <div className="flex justify-between items-start mb-3">
           <h4 className="text-xl font-serif font-semibold text-brown">{product.name}</h4>
           <Badge variant={product.stock ? "default" : "destructive"}>
-            {product.stock ? "In Stock" : "Out of Stock"}
+            {product.stock ? t.inStock : t.outOfStock}
           </Badge>
         </div>
         <p className="text-brown opacity-70 mb-4 text-sm leading-relaxed">{product.description}</p>
@@ -78,11 +80,11 @@ export default function ProductCard({ product }: ProductCardProps) {
           >
             {product.stock ? (
               <>
-                <i className="fas fa-cart-plus mr-2"></i>Add to Cart
+                <i className="fas fa-cart-plus mr-2"></i>{t.addToCart}
               </>
             ) : (
               <>
-                <i className="fas fa-times mr-2"></i>Out of Stock
+                <i className="fas fa-times mr-2"></i>{t.outOfStock}
               </>
             )}
           </Button>

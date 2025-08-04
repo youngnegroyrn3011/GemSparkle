@@ -2,12 +2,15 @@ import { useQuery } from "@tanstack/react-query";
 import { useState, useEffect } from "react";
 import Layout from "@/components/Layout";
 import ProductCard from "@/components/ProductCard";
+import { LanguageSelector } from "@/components/LanguageSelector";
+import { useLanguage } from "@/hooks/useLanguage";
 import { type Product } from "@/lib/types";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export default function Home() {
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [currentSlide, setCurrentSlide] = useState(0);
+  const { t } = useLanguage();
   const { data: products, isLoading, error } = useQuery<Product[]>({
     queryKey: ["/api/products"],
   });
@@ -132,6 +135,40 @@ export default function Home() {
         </div>
       </section>
 
+      {/* International Language Selection */}
+      <section className="bg-gradient-to-r from-brown via-charcoal to-brown text-cream py-8">
+        <div className="container mx-auto px-4">
+          <div className="flex flex-col md:flex-row items-center justify-between gap-6">
+            <div className="text-center md:text-left">
+              <h3 className="text-2xl font-serif font-bold mb-2 flex items-center gap-3">
+                <i className="fas fa-globe text-gold"></i>
+                Shop in Your Language
+              </h3>
+              <p className="text-cream/80 mb-4 md:mb-0">
+                Serving customers worldwide from Kenya • Norway • South Africa
+              </p>
+            </div>
+            <div className="flex flex-col sm:flex-row items-center gap-4">
+              <LanguageSelector variant="footer" showRegion={true} />
+              <div className="flex items-center gap-3 text-sm">
+                <div className="flex items-center gap-1">
+                  <span className="text-lg">🇰🇪</span>
+                  <span>Kenya</span>
+                </div>
+                <div className="flex items-center gap-1">
+                  <span className="text-lg">🇳🇴</span>
+                  <span>Norway</span>
+                </div>
+                <div className="flex items-center gap-1">
+                  <span className="text-lg">🇿🇦</span>
+                  <span>South Africa</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* Hero Section */}
       <section className="relative bg-gradient-to-r from-cream via-light-blue to-soft-teal py-20">
         <div className="absolute inset-0 opacity-5">
@@ -146,25 +183,25 @@ export default function Home() {
           <div className="grid lg:grid-cols-2 gap-12 items-center">
             <div>
               <h2 className="text-5xl lg:text-6xl font-serif font-bold text-brown mb-6 leading-tight">
-                Discover the
-                <span className="text-gold block">Natural Beauty</span>
-                of Premium Gemstones
+                {t.heroTitle}
+                <span className="text-gold block">{t.heroSubtitle}</span>
+                {t.heroTitleEnd}
               </h2>
               <p className="text-xl text-brown opacity-80 mb-8 leading-relaxed">
-                Handpicked collection of rare and exquisite gemstones, each telling its own unique story through millions of years of natural formation.
+                {t.heroDescription}
               </p>
               <div className="flex flex-col sm:flex-row gap-4">
                 <button 
                   onClick={() => document.getElementById('products')?.scrollIntoView({ behavior: 'smooth' })}
                   className="bg-gold text-white px-8 py-4 rounded-lg hover:bg-bronze transition-all transform hover:scale-105 font-semibold"
                 >
-                  <i className="fas fa-gem mr-2"></i>Explore Collection
+                  <i className="fas fa-gem mr-2"></i>{t.exploreCollection}
                 </button>
                 <button 
                   onClick={() => document.getElementById('categories')?.scrollIntoView({ behavior: 'smooth' })}
                   className="border-2 border-gold text-gold px-8 py-4 rounded-lg hover:bg-gold hover:text-white transition-all font-semibold"
                 >
-                  <i className="fas fa-list mr-2"></i>Browse Categories
+                  <i className="fas fa-list mr-2"></i>{t.browseCategories}
                 </button>
               </div>
             </div>

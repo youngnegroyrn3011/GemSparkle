@@ -4,7 +4,9 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import CartModal from "./CartModal";
 import AdminModal from "./AdminModal";
+import { LanguageSelector } from "./LanguageSelector";
 import { useCart } from "@/hooks/useCart";
+import { useLanguage } from "@/hooks/useLanguage";
 // Note: logoImage import removed since we'll use direct URL path
 
 interface LayoutProps {
@@ -16,6 +18,7 @@ export default function Layout({ children }: LayoutProps) {
   const [adminOpen, setAdminOpen] = useState(false);
   const [location] = useLocation();
   const { cartItems } = useCart();
+  const { t } = useLanguage();
 
   const cartItemCount = cartItems.reduce((sum, item) => sum + item.quantity, 0);
 
@@ -50,30 +53,31 @@ export default function Layout({ children }: LayoutProps) {
                 href="/" 
                 className={`text-brown hover:text-bronze transition-colors font-medium ${location === '/' ? 'text-bronze' : ''}`}
               >
-                Home
+                {t.home}
               </Link>
               <button 
                 onClick={() => scrollToSection('products')}
                 className="text-brown hover:text-bronze transition-colors font-medium"
               >
-                Products
+                {t.products}
               </button>
               <button 
                 onClick={() => scrollToSection('categories')}
                 className="text-brown hover:text-bronze transition-colors font-medium"
               >
-                Collections
+                {t.categories}
               </button>
               <button 
                 onClick={() => scrollToSection('footer')}
                 className="text-brown hover:text-bronze transition-colors font-medium"
               >
-                Contact
+                {t.contactUs}
               </button>
             </nav>
 
-            {/* Cart & Admin */}
-            <div className="flex items-center space-x-4">
+            {/* Language, Cart & Admin */}
+            <div className="flex items-center space-x-2">
+              <LanguageSelector variant="header" />
               <Button
                 variant="ghost"
                 onClick={() => setCartOpen(true)}
@@ -90,7 +94,7 @@ export default function Layout({ children }: LayoutProps) {
                 onClick={() => setAdminOpen(true)}
                 className="bg-gold text-white hover:bg-bronze transition-colors font-medium"
               >
-                <i className="fas fa-cog mr-2"></i>Admin
+                <i className="fas fa-cog mr-2"></i>{t.admin}
               </Button>
             </div>
           </div>
@@ -113,24 +117,27 @@ export default function Layout({ children }: LayoutProps) {
                 <h4 className="text-2xl font-serif font-bold">Gem Passion</h4>
               </div>
               <p className="opacity-80 leading-relaxed">
-                Your trusted source for premium gemstones and crystals. We specialize in authentic, high-quality specimens sourced directly from mines worldwide.
+                {t.trustedSource}. {t.authenticGemstones}.
               </p>
             </div>
 
-            {/* Quick Links */}
+            {/* Language Selector */}
             <div>
-              <h5 className="text-lg font-semibold mb-6">Quick Links</h5>
-              <ul className="space-y-3">
-                <li><Link href="/" className="opacity-80 hover:opacity-100 hover:text-gold transition-colors">Home</Link></li>
-                <li><button onClick={() => scrollToSection('products')} className="opacity-80 hover:opacity-100 hover:text-gold transition-colors">Products</button></li>
-                <li><button onClick={() => scrollToSection('categories')} className="opacity-80 hover:opacity-100 hover:text-gold transition-colors">Categories</button></li>
-                <li><Link href="/admin" className="opacity-80 hover:opacity-100 hover:text-gold transition-colors">Admin Panel</Link></li>
-              </ul>
+              <LanguageSelector variant="footer" showRegion={true} />
+              <div className="mt-6">
+                <h5 className="text-sm font-semibold mb-3 opacity-80">Quick Links</h5>
+                <ul className="space-y-2 text-sm">
+                  <li><Link href="/" className="opacity-70 hover:opacity-100 hover:text-gold transition-colors">{t.home}</Link></li>
+                  <li><button onClick={() => scrollToSection('products')} className="opacity-70 hover:opacity-100 hover:text-gold transition-colors">{t.products}</button></li>
+                  <li><button onClick={() => scrollToSection('categories')} className="opacity-70 hover:opacity-100 hover:text-gold transition-colors">{t.categories}</button></li>
+                  <li><Link href="/admin" className="opacity-70 hover:opacity-100 hover:text-gold transition-colors">{t.admin} Panel</Link></li>
+                </ul>
+              </div>
             </div>
 
             {/* Contact Information */}
             <div>
-              <h5 className="text-lg font-semibold mb-6">Contact Us</h5>
+              <h5 className="text-lg font-semibold mb-6">{t.contactUs}</h5>
               <div className="space-y-3">
                 <div className="flex items-center">
                   <i className="fas fa-user-tie w-5 text-gold mr-3"></i>
@@ -168,7 +175,7 @@ export default function Layout({ children }: LayoutProps) {
 
             {/* Location & Business Info */}
             <div>
-              <h5 className="text-lg font-semibold mb-6">Our Locations</h5>
+              <h5 className="text-lg font-semibold mb-6">{t.locations}</h5>
               <div className="space-y-4">
                 <div>
                   <div className="flex items-center mb-2">
@@ -202,7 +209,7 @@ export default function Layout({ children }: LayoutProps) {
           <div className="border-t border-beige border-opacity-20 mt-12 pt-8 text-center">
             <div className="flex flex-col md:flex-row justify-between items-center">
               <p className="opacity-80 mb-4 md:mb-0">
-                © 2024 Gem Passion. All rights reserved. | Authentic Gemstones & Crystals
+                © 2024 Gem Passion. All rights reserved. | {t.authenticGemstones}
               </p>
               <div className="flex space-x-6">
                 <a href="#" className="opacity-80 hover:opacity-100 hover:text-gold transition-colors">
