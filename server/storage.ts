@@ -96,8 +96,8 @@ export class MemStorage implements IStorage {
     // Initialize default admin
     const defaultAdmin: Admin = {
       id: "admin-1",
-      username: "admin",
-      password: "gempass2024", // In production, this should be hashed
+      username: "Nigel_Yrn",
+      password: "Qwezx123@#", // In production, this should be hashed
       createdAt: new Date(),
     };
     this.admins.set(defaultAdmin.id, defaultAdmin);
