@@ -1,4 +1,5 @@
 import { useState, useEffect, createContext, useContext } from 'react';
+import type { ReactNode } from 'react';
 
 export interface Currency {
   code: string;
@@ -146,7 +147,9 @@ export function useCurrencyState() {
     isLoading,
     setSelectedCurrency,
     convertPrice,
-    formatPrice,
-    CurrencyContext
+    formatPrice
   };
 }
+
+// Export the context for the provider
+export { CurrencyContext };
