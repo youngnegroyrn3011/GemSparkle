@@ -5,7 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import CartModal from "./CartModal";
 import AdminModal from "./AdminModal";
 import { useCart } from "@/hooks/useCart";
-import logoImage from "@assets/logo_1754296426310.png";
+// Note: logoImage import removed since we'll use direct URL path
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -34,10 +34,14 @@ export default function Layout({ children }: LayoutProps) {
           <div className="flex items-center justify-between h-16">
             {/* Logo */}
             <Link href="/" className="flex items-center space-x-3">
-              <div className="w-12 h-12 bg-gradient-to-br from-soft-teal to-light-blue rounded-lg flex items-center justify-center">
-                <i className="fas fa-gem text-brown text-lg"></i>
+              <div className="w-16 h-12 flex items-center justify-center">
+                <img 
+                  src="/attached_assets/logo_1754296426310.png" 
+                  alt="Gem Logo" 
+                  className="h-10 w-auto object-contain"
+                />
               </div>
-              <h1 className="text-2xl font-serif font-bold text-brown">Gem Passion</h1>
+              <h1 className="text-2xl font-serif font-bold text-brown">Passion</h1>
             </Link>
 
             {/* Navigation */}
