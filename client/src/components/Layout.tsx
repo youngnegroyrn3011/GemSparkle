@@ -56,6 +56,12 @@ export default function Layout({ children }: LayoutProps) {
               >
                 {t.home}
               </Link>
+              <Link 
+                href="/gallery" 
+                className={`text-brown hover:text-bronze transition-colors font-medium ${location === '/gallery' ? 'text-bronze' : ''}`}
+              >
+                Gallery
+              </Link>
               <button 
                 onClick={() => scrollToSection('products')}
                 className="text-brown hover:text-bronze transition-colors font-medium"

@@ -8,7 +8,9 @@ import {
   type Admin,
   type InsertAdmin,
   type ProductImage,
-  type InsertProductImage
+  type InsertProductImage,
+  type UploadedImage,
+  type InsertUploadedImage
 } from "@shared/schema";
 import { randomUUID } from "crypto";
 
@@ -42,6 +44,13 @@ export interface IStorage {
   updateProductImage(id: string, updates: Partial<InsertProductImage>): Promise<ProductImage | undefined>;
   deleteProductImage(id: string): Promise<boolean>;
   reorderProductImages(productId: string, imageIds: string[]): Promise<void>;
+  
+  // Uploaded Images
+  getUploadedImages(): Promise<UploadedImage[]>;
+  createUploadedImage(image: InsertUploadedImage): Promise<UploadedImage>;
+  updateUploadedImage(id: string, updates: Partial<InsertUploadedImage>): Promise<UploadedImage | undefined>;
+  deleteUploadedImage(id: string): Promise<boolean>;
+  convertToProduct(imageId: string): Promise<Product | undefined>;
 }
 
 export class MemStorage implements IStorage {
@@ -50,7 +59,7 @@ export class MemStorage implements IStorage {
   private orders: Map<string, Order> = new Map();
   private admins: Map<string, Admin> = new Map();
   private productImages: Map<string, ProductImage> = new Map();
-  private productImages: Map<string, ProductImage> = new Map();
+  private uploadedImages: Map<string, UploadedImage> = new Map();
 
   constructor() {
     this.initializeData();
@@ -243,8 +252,11 @@ export class MemStorage implements IStorage {
   async addProductImage(image: InsertProductImage): Promise<ProductImage> {
     const id = randomUUID();
     const newImage: ProductImage = {
-      ...image,
       id,
+      productId: image.productId,
+      imageUrl: image.imageUrl,
+      altText: image.altText || null,
+      sortOrder: image.sortOrder || null,
       createdAt: new Date(),
     };
     this.productImages.set(id, newImage);
@@ -271,6 +283,68 @@ export class MemStorage implements IStorage {
         this.productImages.set(imageId, { ...image, sortOrder: index });
       }
     });
+  }
+
+  // Uploaded Images methods
+  async getUploadedImages(): Promise<UploadedImage[]> {
+    return Array.from(this.uploadedImages.values())
+      .sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime());
+  }
+
+  async createUploadedImage(imageData: InsertUploadedImage): Promise<UploadedImage> {
+    const id = randomUUID();
+    const image: UploadedImage = {
+      id,
+      imageUrl: imageData.imageUrl,
+      name: imageData.name,
+      description: imageData.description || null,
+      price: imageData.price || null,
+      stock: imageData.stock || true,
+      category: imageData.category || null,
+      isProduct: imageData.isProduct || false,
+      createdAt: new Date(),
+    };
+    this.uploadedImages.set(id, image);
+    return image;
+  }
+
+  async updateUploadedImage(id: string, updates: Partial<InsertUploadedImage>): Promise<UploadedImage | undefined> {
+    const image = this.uploadedImages.get(id);
+    if (!image) return undefined;
+    
+    const updatedImage: UploadedImage = { ...image, ...updates };
+    this.uploadedImages.set(id, updatedImage);
+    return updatedImage;
+  }
+
+  async deleteUploadedImage(id: string): Promise<boolean> {
+    return this.uploadedImages.delete(id);
+  }
+
+  async convertToProduct(imageId: string): Promise<Product | undefined> {
+    const image = this.uploadedImages.get(imageId);
+    if (!image || !image.price || !image.name) return undefined;
+
+    // Create a new product from the uploaded image
+    const productId = randomUUID();
+    const product: Product = {
+      id: productId,
+      name: image.name,
+      description: image.description || "",
+      price: image.price,
+      imageUrl: image.imageUrl,
+      stock: image.stock,
+      category: image.category || "gemstone",
+      createdAt: new Date(),
+    };
+
+    this.products.set(productId, product);
+    
+    // Mark the uploaded image as converted
+    const updatedImage: UploadedImage = { ...image, isProduct: true };
+    this.uploadedImages.set(imageId, updatedImage);
+    
+    return product;
   }
 }
 

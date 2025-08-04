@@ -361,6 +361,66 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Uploaded Images routes
+  app.get("/api/uploaded-images", async (req, res) => {
+    try {
+      const images = await storage.getUploadedImages();
+      res.json(images);
+    } catch (error) {
+      console.error("Error fetching uploaded images:", error);
+      res.status(500).json({ message: "Failed to fetch uploaded images" });
+    }
+  });
+
+  app.post("/api/uploaded-images", async (req, res) => {
+    try {
+      const image = await storage.createUploadedImage(req.body);
+      res.status(201).json(image);
+    } catch (error) {
+      console.error("Error creating uploaded image:", error);
+      res.status(500).json({ message: "Failed to create uploaded image" });
+    }
+  });
+
+  app.put("/api/uploaded-images/:id", async (req, res) => {
+    try {
+      const image = await storage.updateUploadedImage(req.params.id, req.body);
+      if (!image) {
+        return res.status(404).json({ message: "Image not found" });
+      }
+      res.json(image);
+    } catch (error) {
+      console.error("Error updating uploaded image:", error);
+      res.status(500).json({ message: "Failed to update uploaded image" });
+    }
+  });
+
+  app.delete("/api/uploaded-images/:id", async (req, res) => {
+    try {
+      const deleted = await storage.deleteUploadedImage(req.params.id);
+      if (!deleted) {
+        return res.status(404).json({ message: "Image not found" });
+      }
+      res.json({ message: "Image deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting uploaded image:", error);
+      res.status(500).json({ message: "Failed to delete uploaded image" });
+    }
+  });
+
+  app.post("/api/uploaded-images/:id/convert-to-product", async (req, res) => {
+    try {
+      const product = await storage.convertToProduct(req.params.id);
+      if (!product) {
+        return res.status(400).json({ message: "Unable to convert image to product. Ensure name and price are set." });
+      }
+      res.status(201).json(product);
+    } catch (error) {
+      console.error("Error converting image to product:", error);
+      res.status(500).json({ message: "Failed to convert image to product" });
+    }
+  });
+
   // Object storage routes
   app.post("/api/objects/upload", async (req, res) => {
     try {

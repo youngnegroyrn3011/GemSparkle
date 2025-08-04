@@ -35,3 +35,25 @@ export interface PayPalOrderData {
   amount: string;
   currency: string;
 }
+
+export type UploadedImage = {
+  id: string;
+  imageUrl: string;
+  name: string;
+  description: string | null;
+  price: number | null;
+  stock: boolean;
+  category: string | null;
+  isProduct: boolean;
+  createdAt: Date | null;
+};
+
+export type InsertUploadedImage = {
+  imageUrl: string;
+  name: string;
+  description?: string;
+  price?: number;
+  stock?: boolean;
+  category?: string;
+  isProduct?: boolean;
+};

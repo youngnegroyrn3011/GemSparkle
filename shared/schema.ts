@@ -48,6 +48,18 @@ export const productImages = pgTable("product_images", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
+export const uploadedImages = pgTable("uploaded_images", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  imageUrl: text("image_url").notNull(),
+  name: text("name").notNull(),
+  description: text("description"),
+  price: integer("price"), // Price in cents
+  stock: boolean("stock").notNull().default(true),
+  category: text("category").default("gemstone"),
+  isProduct: boolean("is_product").notNull().default(false), // If converted to main product
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
 export const insertProductSchema = createInsertSchema(products).omit({
   id: true,
   createdAt: true,
@@ -72,6 +84,14 @@ export const insertProductImageSchema = createInsertSchema(productImages).omit({
   id: true,
   createdAt: true,
 });
+
+export const insertUploadedImageSchema = createInsertSchema(uploadedImages).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type UploadedImage = typeof uploadedImages.$inferSelect;
+export type InsertUploadedImage = z.infer<typeof insertUploadedImageSchema>;
 
 export type Product = typeof products.$inferSelect;
 export type InsertProduct = z.infer<typeof insertProductSchema>;
