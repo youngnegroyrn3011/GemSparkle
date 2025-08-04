@@ -9,6 +9,8 @@ import { Trash2, Plus, GripVertical, Upload } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
 import { toast } from "@/hooks/use-toast";
 import type { ProductImage } from "@/lib/types";
+import { ObjectUploader } from "./ObjectUploader";
+import type { UploadResult } from "@uppy/core";
 
 interface ProductImageManagerProps {
   productId: string;
@@ -16,8 +18,9 @@ interface ProductImageManagerProps {
 }
 
 export function ProductImageManager({ productId, productName }: ProductImageManagerProps) {
-  const [newImageUrl, setNewImageUrl] = useState("");
   const [newImageAlt, setNewImageAlt] = useState("");
+  const [uploadedImageUrl, setUploadedImageUrl] = useState("");
+  const [showAddForm, setShowAddForm] = useState(false);
   const queryClient = useQueryClient();
 
   // Fetch product images
@@ -32,8 +35,9 @@ export function ProductImageManager({ productId, productName }: ProductImageMana
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/products", productId, "images"] });
-      setNewImageUrl("");
+      setUploadedImageUrl("");
       setNewImageAlt("");
+      setShowAddForm(false);
       toast({
         title: "Success",
         description: "Image added successfully",
@@ -90,18 +94,51 @@ export function ProductImageManager({ productId, productName }: ProductImageMana
     },
   });
 
-  const handleAddImage = () => {
-    if (!newImageUrl.trim()) {
+  const handleGetUploadParameters = async () => {
+    try {
+      const response = await fetch("/api/objects/upload", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+      });
+      const data = await response.json();
+      return {
+        method: "PUT" as const,
+        url: data.uploadURL,
+      };
+    } catch (error) {
       toast({
         title: "Error",
-        description: "Please enter an image URL",
+        description: "Failed to get upload URL",
+        variant: "destructive",
+      });
+      throw error;
+    }
+  };
+
+  const handleUploadComplete = (result: UploadResult<Record<string, unknown>, Record<string, unknown>>) => {
+    if (result.successful && result.successful.length > 0) {
+      const uploadedFile = result.successful[0];
+      const imageUrl = uploadedFile.uploadURL || "";
+      setUploadedImageUrl(imageUrl);
+      toast({
+        title: "Upload Complete",
+        description: "Image uploaded successfully. Now add a description.",
+      });
+    }
+  };
+
+  const handleAddImage = () => {
+    if (!uploadedImageUrl) {
+      toast({
+        title: "Error",
+        description: "Please upload an image first",
         variant: "destructive",
       });
       return;
     }
 
     addImageMutation.mutate({
-      imageUrl: newImageUrl,
+      imageUrl: uploadedImageUrl,
       altText: newImageAlt || undefined,
       sortOrder: images.length,
     });
@@ -142,38 +179,70 @@ export function ProductImageManager({ productId, productName }: ProductImageMana
       </CardHeader>
       <CardContent className="space-y-6">
         {/* Add New Image Section */}
-        <div className="p-4 border rounded-lg bg-gray-50 dark:bg-gray-800">
-          <h3 className="font-semibold mb-3">Add New Photo</h3>
-          <div className="space-y-3">
-            <div>
-              <Label htmlFor="imageUrl">Image URL</Label>
-              <Input
-                id="imageUrl"
-                value={newImageUrl}
-                onChange={(e) => setNewImageUrl(e.target.value)}
-                placeholder="Enter image URL or upload to attached assets"
-              />
-            </div>
-            <div>
-              <Label htmlFor="altText">Alt Text (Optional)</Label>
-              <Textarea
-                id="altText"
-                value={newImageAlt}
+        {!showAddForm ? (
+          <Button
+            onClick={() => setShowAddForm(true)}
+            className="w-full bg-gold hover:bg-bronze text-white"
+          >
+            <Plus className="h-4 w-4 mr-2" />
+            Add New Photo
+          </Button>
+        ) : (
+          <div className="p-4 border rounded-lg bg-gray-50 dark:bg-gray-800">
+            <h3 className="font-semibold mb-3">Add New Photo</h3>
+            <div className="space-y-4">
+              <div>
+                <Label>Upload Image</Label>
+                <div className="mt-2">
+                  <ObjectUploader
+                    maxNumberOfFiles={1}
+                    maxFileSize={10485760} // 10MB
+                    onGetUploadParameters={handleGetUploadParameters}
+                    onComplete={handleUploadComplete}
+                    buttonClassName="w-full bg-blue-600 hover:bg-blue-700 text-white"
+                  >
+                    <Upload className="h-4 w-4 mr-2" />
+                    {uploadedImageUrl ? "Upload Another Image" : "Select Image File"}
+                  </ObjectUploader>
+                </div>
+                {uploadedImageUrl && (
+                  <div className="mt-2 p-2 bg-green-50 border border-green-200 rounded">
+                    <p className="text-sm text-green-700">✓ Image uploaded successfully</p>
+                  </div>
+                )}
+              </div>
+              <div>
+                <Label htmlFor="altText">Alt Text (Optional)</Label>
+                <Textarea
+                  id="altText"
+                  value={newImageAlt}
                 onChange={(e) => setNewImageAlt(e.target.value)}
                 placeholder="Describe the image for accessibility"
                 rows={2}
               />
+              </div>
+              <div className="flex gap-2">
+                <Button 
+                  onClick={handleAddImage}
+                  disabled={!uploadedImageUrl || addImageMutation.isPending}
+                  className="bg-gold hover:bg-bronze text-white"
+                >
+                  {addImageMutation.isPending ? "Adding..." : "Add Photo"}
+                </Button>
+                <Button 
+                  onClick={() => {
+                    setShowAddForm(false);
+                    setUploadedImageUrl("");
+                    setNewImageAlt("");
+                  }}
+                  variant="outline"
+                >
+                  Cancel
+                </Button>
+              </div>
             </div>
-            <Button 
-              onClick={handleAddImage} 
-              disabled={addImageMutation.isPending}
-              className="w-full"
-            >
-              <Plus className="h-4 w-4 mr-2" />
-              {addImageMutation.isPending ? "Adding..." : "Add Photo"}
-            </Button>
           </div>
-        </div>
+        )}
 
         {/* Images List */}
         <div className="space-y-4">
