@@ -2,7 +2,6 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/hooks/useCart";
 import { useToast } from "@/hooks/use-toast";
-import PayPalButton from "./PayPalButton";
 
 interface CartModalProps {
   open: boolean;
@@ -110,11 +109,17 @@ export default function CartModal({ open, onOpenChange }: CartModalProps) {
                 </div>
                 
                 <div className="space-y-3">
-                  <PayPalButton
-                    amount={(totalPrice / 100).toFixed(2)}
-                    currency="USD"
-                    intent="capture"
-                  />
+                  <Button 
+                    className="w-full bg-gold hover:bg-bronze text-white font-semibold py-3"
+                    onClick={() => {
+                      toast({
+                        title: "Checkout Disabled",
+                        description: "Payment processing is temporarily disabled. Contact us to complete your order.",
+                      });
+                    }}
+                  >
+                    Checkout - ${(totalPrice / 100).toFixed(2)}
+                  </Button>
                   <Button
                     onClick={handleClearCart}
                     variant="outline"

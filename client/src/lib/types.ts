@@ -1,5 +1,5 @@
 // Re-export shared types for convenience
-export type {
+import type {
   Product,
   InsertProduct,
   CartItem,
@@ -10,9 +10,20 @@ export type {
   InsertAdmin,
 } from "@shared/schema";
 
+export type {
+  Product,
+  InsertProduct,
+  CartItem,
+  InsertCartItem,
+  Order,
+  InsertOrder,
+  Admin,
+  InsertAdmin,
+};
+
 // Additional frontend-specific types
 export interface CartItemWithProduct extends CartItem {
-  product?: Product;
+  product: Product;
 }
 
 export interface PayPalOrderData {

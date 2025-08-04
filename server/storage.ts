@@ -118,6 +118,7 @@ export class MemStorage implements IStorage {
       ...productData,
       id,
       createdAt: new Date(),
+      stock: productData.stock ?? true,
     };
     this.products.set(id, product);
     return product;
@@ -143,6 +144,7 @@ export class MemStorage implements IStorage {
       ...itemData,
       id,
       createdAt: new Date(),
+      quantity: itemData.quantity ?? 1,
     };
     this.cartItems.set(id, cartItem);
     return cartItem;
@@ -173,6 +175,9 @@ export class MemStorage implements IStorage {
       ...orderData,
       id,
       createdAt: new Date(),
+      status: orderData.status ?? "pending",
+      paypalOrderId: orderData.paypalOrderId ?? null,
+      customerEmail: orderData.customerEmail ?? null,
     };
     this.orders.set(id, order);
     return order;
