@@ -713,7 +713,7 @@ export default function Home() {
               <h4 className="font-semibold text-brown mb-2">WhatsApp Customer Care</h4>
               <p className="text-brown text-sm font-medium mb-3">Direct line to our gemstone experts</p>
               <a 
-                href="https://wa.me/1234567890?text=Hello%20Gem%20Passion!%20I%20need%20assistance%20with%20gemstone%20selection%20and%20would%20like%20to%20speak%20with%20your%20Managing%20Director%20Kjellan%20Spinnargr."
+                href="https://wa.me/4792825134?text=Hello%20Gem%20Passion!%20I%20need%20assistance%20with%20gemstone%20selection%20and%20would%20like%20to%20speak%20with%20your%20Managing%20Director%20Kjellan%20Spinnargr."
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition-colors duration-300 text-sm font-medium"
@@ -787,7 +787,7 @@ export default function Home() {
       {/* Floating WhatsApp Button */}
       <div className="fixed bottom-6 right-6 z-50">
         <a
-          href="https://wa.me/1234567890?text=Hello%20Gem%20Passion!%20I%20need%20assistance%20with%20gemstone%20selection%20and%20would%20like%20to%20speak%20with%20your%20Managing%20Director%20Kjellan%20Spinnargr."
+          href="https://wa.me/4792825134?text=Hello%20Gem%20Passion!%20I%20need%20assistance%20with%20gemstone%20selection%20and%20would%20like%20to%20speak%20with%20your%20Managing%20Director%20Kjellan%20Spinnargr."
           target="_blank"
           rel="noopener noreferrer"
           className="group relative bg-green-600 hover:bg-green-700 text-white p-4 rounded-full shadow-2xl transition-all duration-300 hover:scale-110 whatsapp-pulse hover:animate-none"
