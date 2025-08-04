@@ -21,8 +21,21 @@ export default function Home() {
 
   return (
     <Layout>
+      {/* Promotional Banner - inspired by silverandgem clearance banner */}
+      <section className="bg-dusty-pink border-b border-soft-teal">
+        <div className="container mx-auto px-4 py-3">
+          <div className="text-center">
+            <span className="text-brown font-semibold text-lg">
+              <i className="fas fa-star text-gold mr-2"></i>
+              PREMIUM COLLECTION • 10% - 15% OFF SELECTED GEMSTONES
+              <i className="fas fa-star text-gold ml-2"></i>
+            </span>
+          </div>
+        </div>
+      </section>
+
       {/* Hero Section */}
-      <section className="relative bg-gradient-to-r from-cream to-beige py-20">
+      <section className="relative bg-gradient-to-r from-cream via-light-blue to-soft-teal py-20">
         <div className="absolute inset-0 opacity-5">
           <div className="w-full h-full bg-repeat" 
                style={{
@@ -82,11 +95,11 @@ export default function Home() {
       </section>
 
       {/* Featured Products */}
-      <section id="products" className="py-20 bg-white">
+      <section id="products" className="py-16 bg-white">
         <div className="container mx-auto px-4">
-          <div className="text-center mb-16">
-            <h3 className="text-4xl font-serif font-bold text-brown mb-4">Featured Gemstones</h3>
-            <p className="text-lg text-brown opacity-70 max-w-2xl mx-auto">
+          <div className="text-center mb-12">
+            <h3 className="text-3xl font-serif font-bold text-brown mb-3">Featured Gemstones</h3>
+            <p className="text-base text-brown opacity-70 max-w-2xl mx-auto">
               Explore our carefully curated selection of premium gemstones, each certified for authenticity and quality.
             </p>
           </div>
@@ -125,7 +138,7 @@ export default function Home() {
       </section>
 
       {/* Gemstone Education & Insights Section */}
-      <section className="py-20 bg-gradient-to-br from-cream to-white">
+      <section className="py-16 bg-gradient-to-br from-cream to-white">
         <div className="container mx-auto px-4">
           <div className="text-center mb-16">
             <h3 className="text-4xl font-serif font-bold text-brown mb-4">Gemstone Insights & Education</h3>
@@ -242,51 +255,209 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Categories Section */}
-      <section id="categories" className="py-20 bg-beige">
+      {/* Category Navigation - inspired by silverandgem layout */}
+      <section className="py-12 bg-light-blue">
         <div className="container mx-auto px-4">
-          <div className="text-center mb-16">
-            <h3 className="text-4xl font-serif font-bold text-brown mb-4">Shop by Category</h3>
-            <p className="text-lg text-brown opacity-70 max-w-2xl mx-auto">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+            <div className="bg-white rounded-lg p-6 text-center hover:shadow-md transition-shadow cursor-pointer border border-soft-teal">
+              <div className="mb-3">
+                <i className="fas fa-water text-2xl text-blue-600"></i>
+              </div>
+              <h4 className="font-semibold text-brown text-sm">HEALING STONES</h4>
+              <p className="text-xs text-brown opacity-70 mt-1">Wellness & Spiritual</p>
+            </div>
+
+            <div className="bg-white rounded-lg p-6 text-center hover:shadow-md transition-shadow cursor-pointer border border-soft-teal">
+              <div className="mb-3">
+                <i className="fas fa-star text-2xl text-yellow-600"></i>
+              </div>
+              <h4 className="font-semibold text-brown text-sm">BIRTHSTONES</h4>
+              <p className="text-xs text-brown opacity-70 mt-1">Monthly Traditions</p>
+            </div>
+
+            <div className="bg-white rounded-lg p-6 text-center hover:shadow-md transition-shadow cursor-pointer border border-soft-teal">
+              <div className="mb-3">
+                <i className="fas fa-gem text-2xl text-purple-600"></i>
+              </div>
+              <h4 className="font-semibold text-brown text-sm">RARE SPECIMENS</h4>
+              <p className="text-xs text-brown opacity-70 mt-1">Collector Grade</p>
+            </div>
+
+            <div className="bg-white rounded-lg p-6 text-center hover:shadow-md transition-shadow cursor-pointer border border-soft-teal">
+              <div className="mb-3">
+                <i className="fas fa-leaf text-2xl text-green-600"></i>
+              </div>
+              <h4 className="font-semibold text-brown text-sm">RAW CRYSTALS</h4>
+              <p className="text-xs text-brown opacity-70 mt-1">Natural Formations</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Shop by Category Section */}
+      <section id="categories" className="py-16 bg-sage-green">
+        <div className="container mx-auto px-4">
+          <div className="text-center mb-12">
+            <h3 className="text-3xl font-serif font-bold text-brown mb-3">Shop by Collection</h3>
+            <p className="text-base text-brown opacity-70 max-w-2xl mx-auto">
               Discover gemstones by their unique properties, colors, and metaphysical benefits.
             </p>
           </div>
 
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-            <div className="bg-white rounded-xl p-6 text-center hover:shadow-lg transition-shadow cursor-pointer">
-              <div className="w-16 h-16 mx-auto mb-4 bg-blue-100 rounded-full flex items-center justify-center">
-                <i className="fas fa-water text-blue-600 text-2xl"></i>
+            {categorizeProducts(products || []).hasOwnProperty("Healing Stones") && (
+              <div className="bg-white rounded-lg p-6 shadow-sm hover:shadow-md transition-shadow cursor-pointer border border-soft-teal">
+                <div className="aspect-square bg-light-blue rounded-lg mb-4 flex items-center justify-center">
+                  <i className="fas fa-water text-3xl text-blue-600"></i>
+                </div>
+                <h4 className="text-lg font-semibold text-brown mb-2">Healing Stones</h4>
+                <p className="text-brown opacity-70 text-sm mb-3">Gemstones for wellness and spiritual healing</p>
+                <div className="text-gold font-semibold text-sm">
+                  {categorizeProducts(products || [])["Healing Stones"]?.length || 0} Items
+                </div>
               </div>
-              <h4 className="text-lg font-semibold text-brown mb-2">Healing Stones</h4>
-              <p className="text-brown opacity-70 text-sm">Gemstones for wellness and spiritual healing</p>
+            )}
+
+            {categorizeProducts(products || []).hasOwnProperty("Birthstones") && (
+              <div className="bg-white rounded-lg p-6 shadow-sm hover:shadow-md transition-shadow cursor-pointer border border-soft-teal">
+                <div className="aspect-square bg-dusty-pink rounded-lg mb-4 flex items-center justify-center">
+                  <i className="fas fa-star text-3xl text-yellow-600"></i>
+                </div>
+                <h4 className="text-lg font-semibold text-brown mb-2">Birthstones</h4>
+                <p className="text-brown opacity-70 text-sm mb-3">Traditional monthly birthstone collection</p>
+                <div className="text-gold font-semibold text-sm">
+                  {categorizeProducts(products || [])["Birthstones"]?.length || 0} Items
+                </div>
+              </div>
+            )}
+
+            {categorizeProducts(products || []).hasOwnProperty("Rare Specimens") && (
+              <div className="bg-white rounded-lg p-6 shadow-sm hover:shadow-md transition-shadow cursor-pointer border border-soft-teal">
+                <div className="aspect-square bg-light-blue rounded-lg mb-4 flex items-center justify-center">
+                  <i className="fas fa-gem text-3xl text-purple-600"></i>
+                </div>
+                <h4 className="text-lg font-semibold text-brown mb-2">Rare Specimens</h4>
+                <p className="text-brown opacity-70 text-sm mb-3">Unique and collector-grade gemstones</p>
+                <div className="text-gold font-semibold text-sm">
+                  {categorizeProducts(products || [])["Rare Specimens"]?.length || 0} Items
+                </div>
+              </div>
+            )}
+
+            {categorizeProducts(products || []).hasOwnProperty("Raw Crystals") && (
+              <div className="bg-white rounded-lg p-6 shadow-sm hover:shadow-md transition-shadow cursor-pointer border border-soft-teal">
+                <div className="aspect-square bg-sage-green rounded-lg mb-4 flex items-center justify-center">
+                  <i className="fas fa-leaf text-3xl text-green-600"></i>
+                </div>
+                <h4 className="text-lg font-semibold text-brown mb-2">Raw Crystals</h4>
+                <p className="text-brown opacity-70 text-sm mb-3">Natural unpolished crystal formations</p>
+                <div className="text-gold font-semibold text-sm">
+                  {categorizeProducts(products || [])["Raw Crystals"]?.length || 0} Items
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
+
+      {/* Contact Information & Footer - inspired by silverandgem */}
+      <section className="py-16 bg-light-blue border-t border-soft-teal">
+        <div className="container mx-auto px-4">
+          <div className="text-center mb-12">
+            <h3 className="text-2xl font-serif font-bold text-brown mb-3">Contact Our Gemstone Experts</h3>
+            <p className="text-brown opacity-70 max-w-2xl mx-auto">
+              Our knowledgeable team is here to help you find the perfect gemstone for your collection or special occasion.
+            </p>
+          </div>
+
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8 text-center">
+            <div className="bg-white rounded-lg p-6 shadow-sm border border-soft-teal">
+              <div className="mb-4">
+                <i className="fas fa-user-tie text-2xl text-brown"></i>
+              </div>
+              <h4 className="font-semibold text-brown mb-2">Managing Director</h4>
+              <p className="text-brown text-sm font-medium mb-1">Kjellan Spinnargr</p>
+              <p className="text-brown opacity-70 text-xs">Expert in rare gemstone authentication</p>
             </div>
 
-            <div className="bg-white rounded-xl p-6 text-center hover:shadow-lg transition-shadow cursor-pointer">
-              <div className="w-16 h-16 mx-auto mb-4 bg-yellow-100 rounded-full flex items-center justify-center">
-                <i className="fas fa-star text-yellow-600 text-2xl"></i>
+            <div className="bg-white rounded-lg p-6 shadow-sm border border-soft-teal">
+              <div className="mb-4">
+                <i className="fas fa-user text-2xl text-brown"></i>
               </div>
-              <h4 className="text-lg font-semibold text-brown mb-2">Birthstones</h4>
-              <p className="text-brown opacity-70 text-sm">Traditional monthly birthstone collection</p>
+              <h4 className="font-semibold text-brown mb-2">Assistant Manager</h4>
+              <p className="text-brown text-sm font-medium mb-1">Belinda Nyapola</p>
+              <p className="text-brown opacity-70 text-xs">Specialist in healing stones & birthstones</p>
             </div>
 
-            <div className="bg-white rounded-xl p-6 text-center hover:shadow-lg transition-shadow cursor-pointer">
-              <div className="w-16 h-16 mx-auto mb-4 bg-purple-100 rounded-full flex items-center justify-center">
-                <i className="fas fa-gem text-purple-600 text-2xl"></i>
+            <div className="bg-white rounded-lg p-6 shadow-sm border border-soft-teal md:col-span-2 lg:col-span-1">
+              <div className="mb-4">
+                <i className="fas fa-phone text-2xl text-brown"></i>
               </div>
-              <h4 className="text-lg font-semibold text-brown mb-2">Rare Specimens</h4>
-              <p className="text-brown opacity-70 text-sm">Unique and collector-grade gemstones</p>
-            </div>
-
-            <div className="bg-white rounded-xl p-6 text-center hover:shadow-lg transition-shadow cursor-pointer">
-              <div className="w-16 h-16 mx-auto mb-4 bg-green-100 rounded-full flex items-center justify-center">
-                <i className="fas fa-leaf text-green-600 text-2xl"></i>
-              </div>
-              <h4 className="text-lg font-semibold text-brown mb-2">Raw Crystals</h4>
-              <p className="text-brown opacity-70 text-sm">Natural unpolished crystal formations</p>
+              <h4 className="font-semibold text-brown mb-2">Customer Service</h4>
+              <p className="text-brown text-sm font-medium mb-1">Available Mon-Fri 9AM-6PM</p>
+              <p className="text-brown opacity-70 text-xs">Gemstone consultation & order support</p>
             </div>
           </div>
         </div>
       </section>
+
+      {/* Footer */}
+      <footer className="bg-brown text-white py-12">
+        <div className="container mx-auto px-4">
+          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+            <div>
+              <h4 className="text-xl font-serif font-bold mb-4 text-gold">Gem Passion</h4>
+              <p className="text-sm opacity-80 leading-relaxed">
+                Premium gemstones and crystals sourced from around the world, each piece carefully selected for authenticity and quality.
+              </p>
+            </div>
+
+            <div>
+              <h5 className="font-semibold mb-4">Collections</h5>
+              <ul className="space-y-2 text-sm opacity-80">
+                <li><a href="#" className="hover:text-gold transition-colors">Healing Stones</a></li>
+                <li><a href="#" className="hover:text-gold transition-colors">Birthstones</a></li>
+                <li><a href="#" className="hover:text-gold transition-colors">Rare Specimens</a></li>
+                <li><a href="#" className="hover:text-gold transition-colors">Raw Crystals</a></li>
+              </ul>
+            </div>
+
+            <div>
+              <h5 className="font-semibold mb-4">Customer Care</h5>
+              <ul className="space-y-2 text-sm opacity-80">
+                <li><a href="#" className="hover:text-gold transition-colors">Authentication</a></li>
+                <li><a href="#" className="hover:text-gold transition-colors">Care Instructions</a></li>
+                <li><a href="#" className="hover:text-gold transition-colors">Return Policy</a></li>
+                <li><a href="#" className="hover:text-gold transition-colors">Gemstone Guide</a></li>
+              </ul>
+            </div>
+
+            <div>
+              <h5 className="font-semibold mb-4">Quality Guarantee</h5>
+              <div className="space-y-3">
+                <div className="flex items-center text-sm opacity-80">
+                  <i className="fas fa-shield-alt mr-2 text-gold"></i>
+                  100% Authentic Gemstones
+                </div>
+                <div className="flex items-center text-sm opacity-80">
+                  <i className="fas fa-certificate mr-2 text-gold"></i>
+                  Professional Certification
+                </div>
+                <div className="flex items-center text-sm opacity-80">
+                  <i className="fas fa-shipping-fast mr-2 text-gold"></i>
+                  Secure Worldwide Shipping
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="border-t border-bronze mt-8 pt-8 text-center">
+            <p className="text-sm opacity-70">
+              © 2025 Gem Passion. All rights reserved. • Premium Gemstones & Crystals
+            </p>
+          </div>
+        </div>
+      </footer>
     </Layout>
   );
 }

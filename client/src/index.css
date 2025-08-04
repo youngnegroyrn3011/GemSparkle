@@ -24,13 +24,17 @@
   --ring: hsl(20, 14.3%, 4.1%);
   --radius: 0.5rem;
 
-  /* Custom gemstone theme colors */
-  --cream: hsl(45, 50%, 97%);
-  --beige: hsl(45, 33%, 93%);
-  --gold: hsl(38, 57%, 64%);
+  /* Custom gemstone theme colors - inspired by silverandgem */
+  --cream: hsl(45, 30%, 98%);
+  --beige: hsl(35, 15%, 94%);
+  --light-blue: hsl(194, 100%, 90%);
+  --soft-teal: hsl(180, 25%, 85%);
+  --gold: hsl(45, 55%, 70%);
   --bronze: hsl(35, 35%, 56%);
   --brown: hsl(20, 29%, 22%);
   --charcoal: hsl(0, 0%, 17%);
+  --sage-green: hsl(150, 15%, 88%);
+  --dusty-pink: hsl(350, 25%, 92%);
 }
 
 .dark {
@@ -73,6 +77,30 @@
   
   .bg-beige {
     background-color: var(--beige);
+  }
+
+  .bg-light-blue {
+    background-color: var(--light-blue);
+  }
+
+  .bg-soft-teal {
+    background-color: var(--soft-teal);
+  }
+
+  .bg-sage-green {
+    background-color: var(--sage-green);
+  }
+
+  .bg-dusty-pink {
+    background-color: var(--dusty-pink);
+  }
+
+  .text-soft-teal {
+    color: var(--soft-teal);
+  }
+
+  .border-soft-teal {
+    border-color: var(--soft-teal);
   }
   
   .bg-gold {

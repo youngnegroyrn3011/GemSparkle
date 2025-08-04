@@ -35,7 +35,7 @@ export default function ProductCard({ product }: ProductCardProps) {
   };
 
   return (
-    <div className="product-card bg-beige rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2">
+    <div className="product-card bg-white rounded-lg overflow-hidden shadow-sm hover:shadow-md transition-all duration-300 border border-soft-teal">
       <div className="relative aspect-square overflow-hidden bg-white">
         <img
           src={product.imageUrl}
@@ -60,25 +60,26 @@ export default function ProductCard({ product }: ProductCardProps) {
         <p className="text-brown opacity-70 mb-4 text-sm leading-relaxed">{product.description}</p>
         
         {/* Category and authenticity badge */}
-        <div className="flex items-center gap-2 mb-4">
-          <Badge variant="outline" className="text-xs">
-            <i className="fas fa-certificate mr-1"></i>{product.category}
+        <div className="flex items-center gap-2 mb-3">
+          <Badge variant="outline" className="text-xs border-soft-teal text-brown">
+            {product.category}
           </Badge>
-          <Badge variant="outline" className="text-xs bg-green-50 text-green-700 border-green-200">
-            <i className="fas fa-shield-alt mr-1"></i>Authentic
+          <Badge variant="outline" className="text-xs bg-sage-green text-green-700 border-green-200">
+            <i className="fas fa-check mr-1"></i>Certified
           </Badge>
         </div>
         
         <div className="flex justify-between items-center">
-          <span className="text-2xl font-bold text-gold">
+          <span className="text-xl font-bold text-brown">
             ${(product.price / 100).toFixed(2)}
           </span>
           <Button
             onClick={handleAddToCart}
             disabled={!product.stock}
+            size="sm"
             className={`font-medium ${
               product.stock
-                ? "bg-gold text-white hover:bg-bronze"
+                ? "bg-brown text-white hover:bg-charcoal"
                 : "bg-gray-400 text-white cursor-not-allowed"
             }`}
           >

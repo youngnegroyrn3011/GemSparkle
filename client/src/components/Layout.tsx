@@ -29,13 +29,13 @@ export default function Layout({ children }: LayoutProps) {
   return (
     <div className="min-h-screen bg-cream">
       {/* Header */}
-      <header className="bg-white shadow-sm border-b border-beige sticky top-0 z-50">
+      <header className="bg-white shadow-sm border-b border-soft-teal sticky top-0 z-50">
         <div className="container mx-auto px-4">
           <div className="flex items-center justify-between h-16">
             {/* Logo */}
             <Link href="/" className="flex items-center space-x-3">
-              <div className="w-10 h-10 bg-gradient-to-br from-gold to-bronze rounded-full flex items-center justify-center">
-                <i className="fas fa-gem text-white text-lg"></i>
+              <div className="w-12 h-12 bg-gradient-to-br from-soft-teal to-light-blue rounded-lg flex items-center justify-center">
+                <i className="fas fa-gem text-brown text-lg"></i>
               </div>
               <h1 className="text-2xl font-serif font-bold text-brown">Gem Passion</h1>
             </Link>
@@ -44,25 +44,25 @@ export default function Layout({ children }: LayoutProps) {
             <nav className="hidden md:flex space-x-8">
               <Link 
                 href="/" 
-                className={`text-brown hover:text-gold transition-colors font-medium ${location === '/' ? 'text-gold' : ''}`}
+                className={`text-brown hover:text-bronze transition-colors font-medium ${location === '/' ? 'text-bronze' : ''}`}
               >
                 Home
               </Link>
               <button 
                 onClick={() => scrollToSection('products')}
-                className="text-brown hover:text-gold transition-colors font-medium"
+                className="text-brown hover:text-bronze transition-colors font-medium"
               >
                 Products
               </button>
               <button 
                 onClick={() => scrollToSection('categories')}
-                className="text-brown hover:text-gold transition-colors font-medium"
+                className="text-brown hover:text-bronze transition-colors font-medium"
               >
-                Categories
+                Collections
               </button>
               <button 
                 onClick={() => scrollToSection('footer')}
-                className="text-brown hover:text-gold transition-colors font-medium"
+                className="text-brown hover:text-bronze transition-colors font-medium"
               >
                 Contact
               </button>
