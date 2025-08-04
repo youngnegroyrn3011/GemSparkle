@@ -1,6 +1,6 @@
 # Overview
 
-Gem Passion is a premium e-commerce platform specializing in gemstones and crystals. The application features a beautifully designed storefront showcasing handpicked collections of rare and authentic gemstones, including healing stones, birthstones, rare specimens, and raw crystals. The platform provides a complete shopping experience with product browsing, cart management, PayPal payment integration, and administrative controls for inventory management.
+Gem Passion is a premium e-commerce platform specializing in gemstones and crystals. The application features a beautifully designed storefront showcasing handpicked collections of rare and authentic gemstones, including healing stones, birthstones, rare specimens, and raw crystals. The platform provides a complete shopping experience with product browsing, cart management, PayPal payment integration, administrative controls for inventory management, and WhatsApp customer care integration for direct customer support.
 
 # User Preferences
 
@@ -15,6 +15,7 @@ Preferred communication style: Simple, everyday language.
 - **Styling**: Tailwind CSS with custom gemstone-themed color palette (cream, beige, gold, bronze, brown, charcoal)
 - **State Management**: TanStack Query for server state management and custom React Context for cart state
 - **Layout**: Responsive design with mobile-first approach using CSS Grid and Flexbox
+- **Customer Support**: Integrated WhatsApp floating button and contact section for direct customer communication
 
 ## Backend Architecture
 - **Runtime**: Node.js with Express.js server
@@ -47,6 +48,12 @@ Preferred communication style: Simple, everyday language.
 - **PayPal Integration**: Full PayPal SDK integration for order creation and payment capture
 - **Order Management**: Complete order lifecycle from creation to fulfillment
 - **Payment Flow**: Secure server-side payment processing with client-side PayPal components
+
+## Customer Support Integration
+- **WhatsApp Integration**: Floating WhatsApp button with direct link to Managing Director
+- **Contact Methods**: Multiple contact options including WhatsApp, traditional phone, and in-person consultation
+- **Pre-filled Messages**: Automated message templates for gemstone consultation and support requests
+- **Responsive Design**: WhatsApp button adapts to all screen sizes with hover effects and notifications
 
 # External Dependencies
 

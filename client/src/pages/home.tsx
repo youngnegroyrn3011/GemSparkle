@@ -708,11 +708,19 @@ export default function Home() {
 
             <div className="bg-white rounded-lg p-6 shadow-sm border border-soft-teal md:col-span-2 lg:col-span-1">
               <div className="mb-4">
-                <i className="fas fa-phone text-2xl text-brown"></i>
+                <i className="fab fa-whatsapp text-2xl text-green-600"></i>
               </div>
-              <h4 className="font-semibold text-brown mb-2">Customer Service</h4>
-              <p className="text-brown text-sm font-medium mb-1">Available Mon-Fri 9AM-6PM</p>
-              <p className="text-brown opacity-70 text-xs">Gemstone consultation & order support</p>
+              <h4 className="font-semibold text-brown mb-2">WhatsApp Customer Care</h4>
+              <p className="text-brown text-sm font-medium mb-3">Direct line to our gemstone experts</p>
+              <a 
+                href="https://wa.me/1234567890?text=Hello%20Gem%20Passion!%20I%20need%20assistance%20with%20gemstone%20selection%20and%20would%20like%20to%20speak%20with%20your%20Managing%20Director%20Kjellan%20Spinnargr."
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition-colors duration-300 text-sm font-medium"
+              >
+                <i className="fab fa-whatsapp mr-2"></i>
+                Chat with Director
+              </a>
             </div>
           </div>
         </div>
@@ -775,6 +783,32 @@ export default function Home() {
           </div>
         </div>
       </footer>
+
+      {/* Floating WhatsApp Button */}
+      <div className="fixed bottom-6 right-6 z-50">
+        <a
+          href="https://wa.me/1234567890?text=Hello%20Gem%20Passion!%20I%20need%20assistance%20with%20gemstone%20selection%20and%20would%20like%20to%20speak%20with%20your%20Managing%20Director%20Kjellan%20Spinnargr."
+          target="_blank"
+          rel="noopener noreferrer"
+          className="group relative bg-green-600 hover:bg-green-700 text-white p-4 rounded-full shadow-2xl transition-all duration-300 hover:scale-110 whatsapp-pulse hover:animate-none"
+          title="Chat with our Managing Director on WhatsApp"
+        >
+          <i className="fab fa-whatsapp text-2xl"></i>
+          
+          {/* Tooltip */}
+          <div className="absolute bottom-full right-0 mb-3 hidden group-hover:block">
+            <div className="bg-brown text-white text-sm rounded-lg px-3 py-2 whitespace-nowrap shadow-lg">
+              Chat with Director Kjellan
+              <div className="absolute top-full right-4 w-0 h-0 border-l-4 border-r-4 border-t-4 border-transparent border-t-brown"></div>
+            </div>
+          </div>
+
+          {/* Notification Badge */}
+          <div className="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full w-6 h-6 flex items-center justify-center font-bold animate-bounce">
+            !
+          </div>
+        </a>
+      </div>
     </Layout>
   );
 }
