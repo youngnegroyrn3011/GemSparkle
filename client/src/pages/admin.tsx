@@ -5,6 +5,8 @@ import { useToast } from "@/hooks/use-toast";
 import Layout from "@/components/Layout";
 import { type Product } from "@/lib/types";
 import { ProductImageManager } from "../components/ProductImageManager";
+import { ObjectUploader } from "../components/ObjectUploader";
+import type { UploadResult } from "@uppy/core";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -143,10 +145,60 @@ export default function Admin() {
       stock: product?.stock ?? true,
     });
 
+    const [uploadedImageUrl, setUploadedImageUrl] = useState("");
+
+    const handleGetUploadParameters = async () => {
+      try {
+        const response = await fetch("/api/objects/upload", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+        });
+        const data = await response.json();
+        return {
+          method: "PUT" as const,
+          url: data.uploadURL,
+        };
+      } catch (error) {
+        toast({
+          title: "Error",
+          description: "Failed to get upload URL",
+          variant: "destructive",
+        });
+        throw error;
+      }
+    };
+
+    const handleUploadComplete = (result: UploadResult<Record<string, unknown>, Record<string, unknown>>) => {
+      if (result.successful && result.successful.length > 0) {
+        const uploadedFile = result.successful[0];
+        const imageUrl = uploadedFile.uploadURL || "";
+        setUploadedImageUrl(imageUrl);
+        setFormData({ ...formData, imageUrl: imageUrl });
+        toast({
+          title: "Upload Complete",
+          description: "Image uploaded successfully!",
+        });
+      }
+    };
+
     const handleSubmit = (e: React.FormEvent) => {
       e.preventDefault();
+      
+      // Use uploaded image URL if available, otherwise fall back to manual input
+      const finalImageUrl = uploadedImageUrl || formData.imageUrl;
+      
+      if (!finalImageUrl && !isEditing) {
+        toast({
+          title: "Error",
+          description: "Please upload an image for the product",
+          variant: "destructive",
+        });
+        return;
+      }
+
       onSubmit({
         ...formData,
+        imageUrl: finalImageUrl,
         price: Math.round(parseFloat(formData.price) * 100), // Convert to cents
       });
     };
@@ -210,16 +262,41 @@ export default function Admin() {
         </div>
 
         <div>
-          <Label htmlFor="imageUrl">Image URL</Label>
-          <Input
-            id="imageUrl"
-            value={formData.imageUrl}
-            onChange={(e) => setFormData({ ...formData, imageUrl: e.target.value })}
-            placeholder="/attached_assets/your-image.png"
-            required
-          />
+          <Label>Product Image</Label>
+          <div className="mt-2">
+            <ObjectUploader
+              maxNumberOfFiles={1}
+              maxFileSize={10485760} // 10MB
+              onGetUploadParameters={handleGetUploadParameters}
+              onComplete={handleUploadComplete}
+              buttonClassName="w-full bg-gold hover:bg-bronze text-white py-3"
+            >
+              <div className="flex items-center justify-center gap-2">
+                <i className="fas fa-upload"></i>
+                <span>{uploadedImageUrl || formData.imageUrl ? "Change Image" : "Upload Product Image"}</span>
+              </div>
+            </ObjectUploader>
+          </div>
+          {(uploadedImageUrl || formData.imageUrl) && (
+            <div className="mt-3 p-3 bg-green-50 border border-green-200 rounded-lg">
+              <div className="flex items-center gap-3">
+                <i className="fas fa-check-circle text-green-600"></i>
+                <div className="flex-1">
+                  <p className="text-sm font-medium text-green-800">Image Ready</p>
+                  <p className="text-xs text-green-600 truncate">{uploadedImageUrl || formData.imageUrl}</p>
+                </div>
+                {(uploadedImageUrl || formData.imageUrl) && (
+                  <img 
+                    src={uploadedImageUrl || formData.imageUrl} 
+                    alt="Preview" 
+                    className="w-12 h-12 object-cover rounded border"
+                  />
+                )}
+              </div>
+            </div>
+          )}
           <p className="text-xs text-brown opacity-60 mt-1">
-            Upload your image to attached_assets folder and reference it here
+            Upload a high-quality image directly from your computer
           </p>
         </div>
 
