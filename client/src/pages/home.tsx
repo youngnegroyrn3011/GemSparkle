@@ -549,32 +549,32 @@ export default function Home() {
           <div className="text-center mb-12">
             <div className="inline-flex items-center gap-3 bg-gold text-white px-6 py-2 rounded-full mb-4">
               <i className="fas fa-crown text-lg"></i>
-              <span className="font-semibold">{t.language === 'en' ? 'Best Seller of the Month' : 
-                t.language === 'es' ? 'Más Vendido del Mes' :
+              <span className="font-semibold">{t.language === 'es' ? 'Más Vendido del Mes' :
                 t.language === 'fr' ? 'Meilleure Vente du Mois' :
                 t.language === 'de' ? 'Bestseller des Monats' :
                 t.language === 'no' ? 'Månedens Bestselger' :
                 t.language === 'sw' ? 'Mauzo Bora ya Mwezi' :
                 t.language === 'ar' ? 'الأكثر مبيعاً هذا الشهر' :
-                '本月最佳销售商品'}</span>
+                t.language === 'zh' ? '本月最佳销售商品' :
+                'Best Seller of the Month'}</span>
             </div>
-            <h3 className="text-3xl font-serif font-bold text-brown mb-4">{t.language === 'en' ? 'Featured Premium Gemstone' : 
-              t.language === 'es' ? 'Gema Premium Destacada' :
+            <h3 className="text-3xl font-serif font-bold text-brown mb-4">{t.language === 'es' ? 'Gema Premium Destacada' :
               t.language === 'fr' ? 'Pierre Précieuse Premium' :
               t.language === 'de' ? 'Premium Edelstein im Fokus' :
               t.language === 'no' ? 'Premium Edelstein i Fokus' :
               t.language === 'sw' ? 'Jiwe la Thamani la Kipekee' :
               t.language === 'ar' ? 'حجر كريم مميز فاخر' :
-              '精选优质宝石'}</h3>
+              t.language === 'zh' ? '精选优质宝石' :
+              'Featured Premium Gemstone'}</h3>
             <p className="text-lg text-brown/80 max-w-2xl mx-auto">
-              {t.language === 'en' ? 'Our most popular gemstone this month, loved by customers worldwide for its exceptional beauty and healing properties.' : 
-               t.language === 'es' ? 'Nuestra gema más popular este mes, amada por clientes de todo el mundo por su belleza excepcional y propiedades curativas.' :
+              {t.language === 'es' ? 'Nuestra gema más popular este mes, amada por clientes de todo el mundo por su belleza excepcional y propiedades curativas.' :
                t.language === 'fr' ? 'Notre pierre précieuse la plus populaire ce mois-ci, aimée par les clients du monde entier pour sa beauté exceptionnelle et ses propriétés curatives.' :
                t.language === 'de' ? 'Unser beliebtester Edelstein diesen Monat, geliebt von Kunden weltweit für seine außergewöhnliche Schönheit und heilenden Eigenschaften.' :
                t.language === 'no' ? 'Vår mest populære edelstein denne måneden, elsket av kunder over hele verden for sin eksepsjonelle skjønnhet og helbredende egenskaper.' :
                t.language === 'sw' ? 'Jiwe letu maarufu zaidi mwezi huu, linapendwa na wateja duniani kote kwa uzuri wake wa kipekee na sifa za kuponya.' :
                t.language === 'ar' ? 'أكثر أحجارنا الكريمة شعبية هذا الشهر، محبوب من قبل العملاء في جميع أنحاء العالم لجماله الاستثنائي وخصائصه العلاجية.' :
-               '本月最受欢迎的宝石，因其卓越的美丽和治疗特性而受到全世界客户的喜爱。'}
+               t.language === 'zh' ? '本月最受欢迎的宝石，因其卓越的美丽和治疗特性而受到全世界客户的喜爱。' :
+               'Our most popular gemstone this month, loved by customers worldwide for its exceptional beauty and healing properties.'}
             </p>
           </div>
           
@@ -630,32 +630,32 @@ export default function Home() {
           <div className="text-center mb-12">
             <div className="inline-flex items-center gap-3 bg-soft-teal text-white px-6 py-2 rounded-full mb-4">
               <i className="fas fa-sparkles text-lg"></i>
-              <span className="font-semibold">{t.language === 'en' ? 'New Arrivals' : 
-                t.language === 'es' ? 'Nuevas Llegadas' :
+              <span className="font-semibold">{t.language === 'es' ? 'Nuevas Llegadas' :
                 t.language === 'fr' ? 'Nouvelles Arrivées' :
                 t.language === 'de' ? 'Neue Ankünfte' :
                 t.language === 'no' ? 'Nye Ankomster' :
                 t.language === 'sw' ? 'Vitu Vipya' :
                 t.language === 'ar' ? 'وصولات جديدة' :
-                '新到货品'}</span>
+                t.language === 'zh' ? '新到货品' :
+                'New Arrivals'}</span>
             </div>
-            <h3 className="text-3xl font-serif font-bold text-brown mb-4">{t.language === 'en' ? 'Fresh from the Mines' : 
-              t.language === 'es' ? 'Frescas de las Minas' :
+            <h3 className="text-3xl font-serif font-bold text-brown mb-4">{t.language === 'es' ? 'Frescas de las Minas' :
               t.language === 'fr' ? 'Fraîches des Mines' :
               t.language === 'de' ? 'Frisch aus den Minen' :
               t.language === 'no' ? 'Ferske fra Gruvene' :
               t.language === 'sw' ? 'Safi kutoka Migodini' :
               t.language === 'ar' ? 'طازجة من المناجم' :
-              '刚从矿山开采'}</h3>
+              t.language === 'zh' ? '刚从矿山开采' :
+              'Fresh from the Mines'}</h3>
             <p className="text-lg text-brown/80 max-w-2xl mx-auto">
-              {t.language === 'en' ? 'Latest additions to our collection, featuring newly discovered specimens and rare finds from our global network of trusted suppliers.' : 
-               t.language === 'es' ? 'Las últimas adiciones a nuestra colección, con especímenes recién descubiertos y hallazgos raros de nuestra red global de proveedores confiables.' :
+              {t.language === 'es' ? 'Las últimas adiciones a nuestra colección, con especímenes recién descubiertos y hallazgos raros de nuestra red global de proveedores confiables.' :
                t.language === 'fr' ? 'Derniers ajouts à notre collection, avec des spécimens nouvellement découverts et des trouvailles rares de notre réseau mondial de fournisseurs de confiance.' :
                t.language === 'de' ? 'Neueste Ergänzungen unserer Sammlung mit neu entdeckten Exemplaren und seltenen Funden aus unserem globalen Netzwerk vertrauenswürdiger Lieferanten.' :
                t.language === 'no' ? 'Siste tilføyelser til vår samling, med nylig oppdagede eksemplarer og sjeldne funn fra vårt globale nettverk av pålitelige leverandører.' :
                t.language === 'sw' ? 'Viungo vya hivi karibuni kwenye mkusanyiko wetu, vikiwa na viumbe vipya vilivyogunduliwa na vitu vya ajabu kutoka kwa mtandao wetu wa kimataifa wa wasambazaji wa kuaminika.' :
                t.language === 'ar' ? 'أحدث الإضافات إلى مجموعتنا، تضم عينات مكتشفة حديثاً ووجود نادر من شبكتنا العالمية للموردين الموثوقين.' :
-               '我们收藏中的最新添加，包含新发现的标本和来自我们全球可信供应商网络的稀有发现。'}
+               t.language === 'zh' ? '我们收藏中的最新添加，包含新发现的标本和来自我们全球可信供应商网络的稀有发现。' :
+               'Latest additions to our collection, featuring newly discovered specimens and rare finds from our global network of trusted suppliers.'}
             </p>
           </div>
           
@@ -745,32 +745,32 @@ export default function Home() {
           <div className="text-center mb-12">
             <div className="inline-flex items-center gap-3 bg-gold text-brown px-6 py-2 rounded-full mb-4">
               <i className="fas fa-warehouse text-lg"></i>
-              <span className="font-semibold">{t.language === 'en' ? 'Wholesale Division' : 
-                t.language === 'es' ? 'División Mayorista' :
+              <span className="font-semibold">{t.language === 'es' ? 'División Mayorista' :
                 t.language === 'fr' ? 'Division Grossiste' :
                 t.language === 'de' ? 'Großhandelsabteilung' :
                 t.language === 'no' ? 'Engros Avdeling' :
                 t.language === 'sw' ? 'Idara ya Jumla' :
                 t.language === 'ar' ? 'قسم الجملة' :
-                '批发部门'}</span>
+                t.language === 'zh' ? '批发部门' :
+                'Wholesale Division'}</span>
             </div>
-            <h3 className="text-3xl font-serif font-bold text-cream mb-4">{t.language === 'en' ? 'Professional Wholesale Catalog' : 
-              t.language === 'es' ? 'Catálogo Mayorista Profesional' :
+            <h3 className="text-3xl font-serif font-bold text-cream mb-4">{t.language === 'es' ? 'Catálogo Mayorista Profesional' :
               t.language === 'fr' ? 'Catalogue Grossiste Professionnel' :
               t.language === 'de' ? 'Professioneller Großhandelskatalog' :
               t.language === 'no' ? 'Profesjonell Engros Katalog' :
               t.language === 'sw' ? 'Katalogu ya Jumla ya Kitaaluma' :
               t.language === 'ar' ? 'كتالوج الجملة المهني' :
-              '专业批发目录'}</h3>
+              t.language === 'zh' ? '专业批发目录' :
+              'Professional Wholesale Catalog'}</h3>
             <p className="text-lg text-cream/80 max-w-2xl mx-auto">
-              {t.language === 'en' ? 'Premium gemstone collections for jewelry designers, collectors, and retail partners. Competitive pricing with certified authenticity guarantees.' : 
-               t.language === 'es' ? 'Colecciones de gemas premium para diseñadores de joyas, coleccionistas y socios minoristas. Precios competitivos con garantías de autenticidad certificada.' :
+              {t.language === 'es' ? 'Colecciones de gemas premium para diseñadores de joyas, coleccionistas y socios minoristas. Precios competitivos con garantías de autenticidad certificada.' :
                t.language === 'fr' ? 'Collections de pierres précieuses premium pour les créateurs de bijoux, collectionneurs et partenaires de vente au détail. Tarifs compétitifs avec garanties d\'authenticité certifiée.' :
                t.language === 'de' ? 'Premium-Edelstein-Kollektionen für Schmuckdesigner, Sammler und Einzelhandelspartner. Wettbewerbsfähige Preise mit zertifizierten Echtheit-Garantien.' :
                t.language === 'no' ? 'Premium edelstein-samlinger for smykkedesignere, samlere og detaljhandelspartnere. Konkurransedyktige priser med sertifiserte ekthet-garantier.' :
                t.language === 'sw' ? 'Mkusanyiko wa vito vya thamani vya juu kwa wabunifu wa mapambo, wakusanyaji, na washirika wa rejareja. Bei za ushindani na dhamana za uhakika wa ukweli.' :
                t.language === 'ar' ? 'مجموعات أحجار كريمة فاخرة لمصممي المجوهرات والجامعين وشركاء التجزئة. أسعار تنافسية مع ضمانات أصالة معتمدة.' :
-               '面向珠宝设计师、收藏家和零售合作伙伴的优质宝石收藏。竞争性价格，提供认证真品保证。'}
+               t.language === 'zh' ? '面向珠宝设计师、收藏家和零售合作伙伴的优质宝石收藏。竞争性价格，提供认证真品保证。' :
+               'Premium gemstone collections for jewelry designers, collectors, and retail partners. Competitive pricing with certified authenticity guarantees.'}
             </p>
           </div>
           
