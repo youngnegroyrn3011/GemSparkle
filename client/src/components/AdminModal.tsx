@@ -15,7 +15,7 @@ export default function AdminModal({ open, onOpenChange }: AdminModalProps) {
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
-    if (username === "admin" && password === "gempass2024") {
+    if (username === "Nigel_Yrn" && password === "Qwezx123@#") {
       // Redirect to admin page
       window.location.href = "/admin";
     } else {
