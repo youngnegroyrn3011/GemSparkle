@@ -1,0 +1,71 @@
+# Overview
+
+Gem Passion is a premium e-commerce platform specializing in gemstones and crystals. The application features a beautifully designed storefront showcasing handpicked collections of rare and authentic gemstones, including healing stones, birthstones, rare specimens, and raw crystals. The platform provides a complete shopping experience with product browsing, cart management, PayPal payment integration, and administrative controls for inventory management.
+
+# User Preferences
+
+Preferred communication style: Simple, everyday language.
+
+# System Architecture
+
+## Frontend Architecture
+- **Framework**: React 18 with TypeScript using Vite as the build tool
+- **Routing**: Wouter for client-side routing with routes for home, admin, and 404 pages
+- **UI Components**: shadcn/ui component library with Radix UI primitives for accessibility
+- **Styling**: Tailwind CSS with custom gemstone-themed color palette (cream, beige, gold, bronze, brown, charcoal)
+- **State Management**: TanStack Query for server state management and custom React Context for cart state
+- **Layout**: Responsive design with mobile-first approach using CSS Grid and Flexbox
+
+## Backend Architecture
+- **Runtime**: Node.js with Express.js server
+- **Language**: TypeScript with ES modules
+- **Database**: PostgreSQL with Drizzle ORM for type-safe database operations
+- **Session Management**: In-memory storage with session-based cart functionality
+- **API Design**: RESTful API endpoints for products, cart operations, orders, and admin functions
+
+## Data Storage
+- **Database**: PostgreSQL (configured for Neon serverless)
+- **ORM**: Drizzle ORM with schema-first approach
+- **Tables**: Products, cart items, orders, and admin users with proper relationships
+- **Migrations**: Automated database migrations using Drizzle Kit
+
+## Authentication & Authorization
+- **Admin Authentication**: Simple username/password authentication for administrative access
+- **Session Management**: Session-based cart tracking for guest users
+- **Security**: Environment variable protection for sensitive credentials
+
+## Payment Processing
+- **PayPal Integration**: Full PayPal SDK integration for order creation and payment capture
+- **Order Management**: Complete order lifecycle from creation to fulfillment
+- **Payment Flow**: Secure server-side payment processing with client-side PayPal components
+
+# External Dependencies
+
+## Core Technologies
+- **@neondatabase/serverless**: Serverless PostgreSQL database connection
+- **drizzle-orm**: Type-safe database operations and migrations
+- **@tanstack/react-query**: Server state management and caching
+- **wouter**: Lightweight client-side routing
+- **@radix-ui/***: Accessible UI component primitives
+
+## Payment Services
+- **@paypal/paypal-server-sdk**: Official PayPal payment processing SDK
+- **PayPal API**: Production and sandbox payment environments
+
+## Development Tools
+- **Vite**: Fast development server and build tool
+- **TypeScript**: Type safety across the entire application
+- **Tailwind CSS**: Utility-first CSS framework
+- **ESBuild**: Fast JavaScript bundling for production
+
+## UI/UX Libraries
+- **class-variance-authority**: Type-safe component variants
+- **clsx**: Conditional CSS class management
+- **lucide-react**: Modern icon library
+- **date-fns**: Date manipulation utilities
+
+## Development Environment
+- **Replit**: Development platform with integrated tooling
+- **PostCSS**: CSS processing with Autoprefixer
+- **Font Awesome**: Icon library for enhanced visual elements
+- **Google Fonts**: Custom typography (Playfair Display and Inter)

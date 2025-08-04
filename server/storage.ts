@@ -1,0 +1,215 @@
+import { 
+  type Product, 
+  type InsertProduct,
+  type CartItem,
+  type InsertCartItem,
+  type Order,
+  type InsertOrder,
+  type Admin,
+  type InsertAdmin
+} from "@shared/schema";
+import { randomUUID } from "crypto";
+
+export interface IStorage {
+  // Products
+  getProducts(): Promise<Product[]>;
+  getProduct(id: string): Promise<Product | undefined>;
+  createProduct(product: InsertProduct): Promise<Product>;
+  updateProduct(id: string, updates: Partial<InsertProduct>): Promise<Product | undefined>;
+  
+  // Cart
+  getCartItems(sessionId: string): Promise<CartItem[]>;
+  addToCart(item: InsertCartItem): Promise<CartItem>;
+  updateCartItem(id: string, quantity: number): Promise<CartItem | undefined>;
+  removeFromCart(id: string): Promise<boolean>;
+  clearCart(sessionId: string): Promise<void>;
+  
+  // Orders
+  createOrder(order: InsertOrder): Promise<Order>;
+  getOrder(id: string): Promise<Order | undefined>;
+  updateOrderStatus(id: string, status: string, paypalOrderId?: string): Promise<Order | undefined>;
+  
+  // Admin
+  getAdminByUsername(username: string): Promise<Admin | undefined>;
+  createAdmin(admin: InsertAdmin): Promise<Admin>;
+}
+
+export class MemStorage implements IStorage {
+  private products: Map<string, Product> = new Map();
+  private cartItems: Map<string, CartItem> = new Map();
+  private orders: Map<string, Order> = new Map();
+  private admins: Map<string, Admin> = new Map();
+
+  constructor() {
+    this.initializeData();
+  }
+
+  private initializeData() {
+    // Initialize products based on uploaded gemstone images
+    const initialProducts: Product[] = [
+      {
+        id: "charoite",
+        name: "Charoite Pair",
+        description: "Rare charoite gemstone pair with distinctive purple swirling patterns. Found only in Siberia, prized for transformation and healing properties.",
+        price: 32000, // $320.00 in cents
+        imageUrl: "/attached_assets/Charoite_1754296426309.png",
+        stock: false, // Out of stock as shown in design
+        category: "Rare Specimens",
+        createdAt: new Date(),
+      },
+      {
+        id: "citrine",
+        name: "Citrine Collection",
+        description: "Premium citrine collection in various cuts and sizes. November birthstone known for prosperity, abundance, and positive energy.",
+        price: 22500, // $225.00 in cents
+        imageUrl: "/attached_assets/Citrine_1754296426309.png",
+        stock: true,
+        category: "Birthstones",
+        createdAt: new Date(),
+      },
+      {
+        id: "phantom-quartz",
+        name: "Phantom Quartz",
+        description: "Mystical phantom quartz with visible ghost inclusions showing crystal growth stages. Exceptional specimen for spiritual practitioners.",
+        price: 18000, // $180.00 in cents
+        imageUrl: "/attached_assets/Phantom quartz_1754296426310.png",
+        stock: true,
+        category: "Raw Crystals",
+        createdAt: new Date(),
+      },
+      {
+        id: "smoky-quartz",
+        name: "Smoky Quartz Trio",
+        description: "Beautiful smoky quartz trio with natural crystalline formations. Grounding stone known for protection and stress relief properties.",
+        price: 39500, // $395.00 in cents
+        imageUrl: "/attached_assets/Smoky quartz_1754296426311.png",
+        stock: true,
+        category: "Healing Stones",
+        createdAt: new Date(),
+      },
+    ];
+
+    initialProducts.forEach(product => {
+      this.products.set(product.id, product);
+    });
+
+    // Initialize default admin
+    const defaultAdmin: Admin = {
+      id: "admin-1",
+      username: "admin",
+      password: "gempass2024", // In production, this should be hashed
+      createdAt: new Date(),
+    };
+    this.admins.set(defaultAdmin.id, defaultAdmin);
+  }
+
+  // Products
+  async getProducts(): Promise<Product[]> {
+    return Array.from(this.products.values());
+  }
+
+  async getProduct(id: string): Promise<Product | undefined> {
+    return this.products.get(id);
+  }
+
+  async createProduct(productData: InsertProduct): Promise<Product> {
+    const id = randomUUID();
+    const product: Product = {
+      ...productData,
+      id,
+      createdAt: new Date(),
+    };
+    this.products.set(id, product);
+    return product;
+  }
+
+  async updateProduct(id: string, updates: Partial<InsertProduct>): Promise<Product | undefined> {
+    const product = this.products.get(id);
+    if (!product) return undefined;
+
+    const updatedProduct = { ...product, ...updates };
+    this.products.set(id, updatedProduct);
+    return updatedProduct;
+  }
+
+  // Cart
+  async getCartItems(sessionId: string): Promise<CartItem[]> {
+    return Array.from(this.cartItems.values()).filter(item => item.sessionId === sessionId);
+  }
+
+  async addToCart(itemData: InsertCartItem): Promise<CartItem> {
+    const id = randomUUID();
+    const cartItem: CartItem = {
+      ...itemData,
+      id,
+      createdAt: new Date(),
+    };
+    this.cartItems.set(id, cartItem);
+    return cartItem;
+  }
+
+  async updateCartItem(id: string, quantity: number): Promise<CartItem | undefined> {
+    const item = this.cartItems.get(id);
+    if (!item) return undefined;
+
+    const updatedItem = { ...item, quantity };
+    this.cartItems.set(id, updatedItem);
+    return updatedItem;
+  }
+
+  async removeFromCart(id: string): Promise<boolean> {
+    return this.cartItems.delete(id);
+  }
+
+  async clearCart(sessionId: string): Promise<void> {
+    const items = await this.getCartItems(sessionId);
+    items.forEach(item => this.cartItems.delete(item.id));
+  }
+
+  // Orders
+  async createOrder(orderData: InsertOrder): Promise<Order> {
+    const id = randomUUID();
+    const order: Order = {
+      ...orderData,
+      id,
+      createdAt: new Date(),
+    };
+    this.orders.set(id, order);
+    return order;
+  }
+
+  async getOrder(id: string): Promise<Order | undefined> {
+    return this.orders.get(id);
+  }
+
+  async updateOrderStatus(id: string, status: string, paypalOrderId?: string): Promise<Order | undefined> {
+    const order = this.orders.get(id);
+    if (!order) return undefined;
+
+    const updatedOrder = { 
+      ...order, 
+      status, 
+      ...(paypalOrderId && { paypalOrderId }) 
+    };
+    this.orders.set(id, updatedOrder);
+    return updatedOrder;
+  }
+
+  // Admin
+  async getAdminByUsername(username: string): Promise<Admin | undefined> {
+    return Array.from(this.admins.values()).find(admin => admin.username === username);
+  }
+
+  async createAdmin(adminData: InsertAdmin): Promise<Admin> {
+    const id = randomUUID();
+    const admin: Admin = {
+      ...adminData,
+      id,
+      createdAt: new Date(),
+    };
+    this.admins.set(id, admin);
+    return admin;
+  }
+}
+
+export const storage = new MemStorage();

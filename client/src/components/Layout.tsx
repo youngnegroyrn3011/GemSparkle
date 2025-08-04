@@ -1,0 +1,227 @@
+import { useState } from "react";
+import { Link, useLocation } from "wouter";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import CartModal from "./CartModal";
+import AdminModal from "./AdminModal";
+import { useCart } from "@/hooks/useCart";
+import logoImage from "@assets/logo_1754296426310.png";
+
+interface LayoutProps {
+  children: React.ReactNode;
+}
+
+export default function Layout({ children }: LayoutProps) {
+  const [cartOpen, setCartOpen] = useState(false);
+  const [adminOpen, setAdminOpen] = useState(false);
+  const [location] = useLocation();
+  const { cartItems } = useCart();
+
+  const cartItemCount = cartItems.reduce((sum, item) => sum + item.quantity, 0);
+
+  const scrollToSection = (sectionId: string) => {
+    const element = document.getElementById(sectionId);
+    if (element) {
+      element.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-cream">
+      {/* Header */}
+      <header className="bg-white shadow-sm border-b border-beige sticky top-0 z-50">
+        <div className="container mx-auto px-4">
+          <div className="flex items-center justify-between h-16">
+            {/* Logo */}
+            <Link href="/" className="flex items-center space-x-3">
+              <div className="w-10 h-10 bg-gradient-to-br from-gold to-bronze rounded-full flex items-center justify-center">
+                <i className="fas fa-gem text-white text-lg"></i>
+              </div>
+              <h1 className="text-2xl font-serif font-bold text-brown">Gem Passion</h1>
+            </Link>
+
+            {/* Navigation */}
+            <nav className="hidden md:flex space-x-8">
+              <Link 
+                href="/" 
+                className={`text-brown hover:text-gold transition-colors font-medium ${location === '/' ? 'text-gold' : ''}`}
+              >
+                Home
+              </Link>
+              <button 
+                onClick={() => scrollToSection('products')}
+                className="text-brown hover:text-gold transition-colors font-medium"
+              >
+                Products
+              </button>
+              <button 
+                onClick={() => scrollToSection('categories')}
+                className="text-brown hover:text-gold transition-colors font-medium"
+              >
+                Categories
+              </button>
+              <button 
+                onClick={() => scrollToSection('footer')}
+                className="text-brown hover:text-gold transition-colors font-medium"
+              >
+                Contact
+              </button>
+            </nav>
+
+            {/* Cart & Admin */}
+            <div className="flex items-center space-x-4">
+              <Button
+                variant="ghost"
+                onClick={() => setCartOpen(true)}
+                className="relative p-2 text-brown hover:text-gold transition-colors"
+              >
+                <i className="fas fa-shopping-cart text-xl"></i>
+                {cartItemCount > 0 && (
+                  <Badge className="absolute -top-1 -right-1 bg-gold text-white text-xs rounded-full w-5 h-5 flex items-center justify-center p-0">
+                    {cartItemCount}
+                  </Badge>
+                )}
+              </Button>
+              <Button
+                onClick={() => setAdminOpen(true)}
+                className="bg-gold text-white hover:bg-bronze transition-colors font-medium"
+              >
+                <i className="fas fa-cog mr-2"></i>Admin
+              </Button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      {/* Main Content */}
+      <main>{children}</main>
+
+      {/* Footer */}
+      <footer id="footer" className="bg-brown text-beige py-16">
+        <div className="container mx-auto px-4">
+          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+            {/* Company Info */}
+            <div>
+              <div className="flex items-center space-x-3 mb-6">
+                <div className="w-10 h-10 bg-gradient-to-br from-gold to-bronze rounded-full flex items-center justify-center">
+                  <i className="fas fa-gem text-white text-lg"></i>
+                </div>
+                <h4 className="text-2xl font-serif font-bold">Gem Passion</h4>
+              </div>
+              <p className="opacity-80 leading-relaxed">
+                Your trusted source for premium gemstones and crystals. We specialize in authentic, high-quality specimens sourced directly from mines worldwide.
+              </p>
+            </div>
+
+            {/* Quick Links */}
+            <div>
+              <h5 className="text-lg font-semibold mb-6">Quick Links</h5>
+              <ul className="space-y-3">
+                <li><Link href="/" className="opacity-80 hover:opacity-100 hover:text-gold transition-colors">Home</Link></li>
+                <li><button onClick={() => scrollToSection('products')} className="opacity-80 hover:opacity-100 hover:text-gold transition-colors">Products</button></li>
+                <li><button onClick={() => scrollToSection('categories')} className="opacity-80 hover:opacity-100 hover:text-gold transition-colors">Categories</button></li>
+                <li><Link href="/admin" className="opacity-80 hover:opacity-100 hover:text-gold transition-colors">Admin Panel</Link></li>
+              </ul>
+            </div>
+
+            {/* Contact Information */}
+            <div>
+              <h5 className="text-lg font-semibold mb-6">Contact Us</h5>
+              <div className="space-y-3">
+                <div className="flex items-center">
+                  <i className="fas fa-user-tie w-5 text-gold mr-3"></i>
+                  <div>
+                    <p className="font-medium">Kjellan Sjearmor</p>
+                    <p className="text-sm opacity-80">Managing Director</p>
+                  </div>
+                </div>
+                <div className="flex items-center">
+                  <i className="fas fa-phone w-5 text-gold mr-3"></i>
+                  <span className="opacity-80">+47 9282 5134</span>
+                </div>
+                <div className="flex items-center">
+                  <i className="fas fa-envelope w-5 text-gold mr-3"></i>
+                  <span className="opacity-80">kjellan@gem.com</span>
+                </div>
+                
+                <div className="flex items-center mt-4">
+                  <i className="fas fa-user w-5 text-gold mr-3"></i>
+                  <div>
+                    <p className="font-medium">Belinda Yvonneshirly</p>
+                    <p className="text-sm opacity-80">Assistant Manager</p>
+                  </div>
+                </div>
+                <div className="flex items-center">
+                  <i className="fas fa-phone w-5 text-gold mr-3"></i>
+                  <span className="opacity-80">+254727724453</span>
+                </div>
+                <div className="flex items-center">
+                  <i className="fas fa-envelope w-5 text-gold mr-3"></i>
+                  <span className="opacity-80">Yvonneshirly@gmail.com</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Location & Business Info */}
+            <div>
+              <h5 className="text-lg font-semibold mb-6">Our Locations</h5>
+              <div className="space-y-4">
+                <div>
+                  <div className="flex items-center mb-2">
+                    <i className="fas fa-map-marker-alt w-5 text-gold mr-3"></i>
+                    <span className="font-medium">Kenya Office</span>
+                  </div>
+                  <p className="text-sm opacity-80 ml-8">Nairobi, Kenya</p>
+                </div>
+                <div>
+                  <div className="flex items-center mb-2">
+                    <i className="fas fa-map-marker-alt w-5 text-gold mr-3"></i>
+                    <span className="font-medium">Norway Office</span>
+                  </div>
+                  <p className="text-sm opacity-80 ml-8">Oslo, Norway</p>
+                </div>
+                <div>
+                  <div className="flex items-center mb-2">
+                    <i className="fas fa-map-marker-alt w-5 text-gold mr-3"></i>
+                    <span className="font-medium">South Africa</span>
+                  </div>
+                  <p className="text-sm opacity-80 ml-8">Cape Town, South Africa</p>
+                </div>
+                <div className="mt-4">
+                  <p className="text-sm opacity-80">Registration No: 931 025082</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Footer Bottom */}
+          <div className="border-t border-beige border-opacity-20 mt-12 pt-8 text-center">
+            <div className="flex flex-col md:flex-row justify-between items-center">
+              <p className="opacity-80 mb-4 md:mb-0">
+                © 2024 Gem Passion. All rights reserved. | Authentic Gemstones & Crystals
+              </p>
+              <div className="flex space-x-6">
+                <a href="#" className="opacity-80 hover:opacity-100 hover:text-gold transition-colors">
+                  <i className="fab fa-facebook-f"></i>
+                </a>
+                <a href="#" className="opacity-80 hover:opacity-100 hover:text-gold transition-colors">
+                  <i className="fab fa-instagram"></i>
+                </a>
+                <a href="#" className="opacity-80 hover:opacity-100 hover:text-gold transition-colors">
+                  <i className="fab fa-twitter"></i>
+                </a>
+                <a href="#" className="opacity-80 hover:opacity-100 hover:text-gold transition-colors">
+                  <i className="fab fa-linkedin-in"></i>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </footer>
+
+      {/* Modals */}
+      <CartModal open={cartOpen} onOpenChange={setCartOpen} />
+      <AdminModal open={adminOpen} onOpenChange={setAdminOpen} />
+    </div>
+  );
+}
