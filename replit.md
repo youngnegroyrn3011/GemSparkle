@@ -16,6 +16,7 @@ Preferred communication style: Simple, everyday language.
 - **State Management**: TanStack Query for server state management and custom React Context for cart state
 - **Layout**: Responsive design with mobile-first approach using CSS Grid and Flexbox
 - **Customer Support**: Integrated WhatsApp floating button and contact section for direct customer communication
+- **Internationalization**: Comprehensive translation system supporting English, Norwegian, Swahili, and Afrikaans with smart text matching and context-aware translations
 
 ## Backend Architecture
 - **Runtime**: Node.js with Express.js server
@@ -54,6 +55,16 @@ Preferred communication style: Simple, everyday language.
 - **Contact Methods**: Multiple contact options including WhatsApp, traditional phone, and in-person consultation
 - **Pre-filled Messages**: Automated message templates for gemstone consultation and support requests
 - **Responsive Design**: WhatsApp button adapts to all screen sizes with hover effects and notifications
+
+## Multi-Language Support System (New)
+- **Smart Translation Engine**: Intelligent text matching with context-aware translations
+- **Language Coverage**: Complete support for English (base), Norwegian, Swahili, and Afrikaans
+- **Dynamic Translation**: Real-time language switching with automatic content translation
+- **Performance Optimized**: Translation caching and batch processing for optimal user experience
+- **Context-Aware**: Different translations for product, navigation, admin, and customer service contexts
+- **HTML Support**: Translates HTML content while preserving markup structure
+- **User Preference Storage**: Language selection persisted in browser localStorage
+- **Smart Fallbacks**: Graceful degradation to English when translations unavailable
 
 # External Dependencies
 

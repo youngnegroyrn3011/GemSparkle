@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { getTranslations, type SupportedLanguage, type TranslationTexts } from "@/lib/translations";
 
 export interface LanguageTranslations {
   // Navigation
@@ -560,11 +561,11 @@ const translations: Record<string, LanguageTranslations> = {
 };
 
 export function useLanguage() {
-  const [currentLanguage, setCurrentLanguage] = useState<string>("en");
+  const [currentLanguage, setCurrentLanguage] = useState<SupportedLanguage>("en");
 
   useEffect(() => {
     // Load saved language preference
-    const savedLanguage = localStorage.getItem("gem-passion-language") || "en";
+    const savedLanguage = (localStorage.getItem("gem-passion-language") || "en") as SupportedLanguage;
     setCurrentLanguage(savedLanguage);
 
     // Listen for language changes
@@ -579,16 +580,23 @@ export function useLanguage() {
     };
   }, []);
 
-  const t = translations[currentLanguage] || translations.en;
+  // Use new comprehensive translation system
+  const t = getTranslations(currentLanguage);
+  
+  // Keep backward compatibility with old translation structure
+  const legacyT = translations[currentLanguage] || translations.en;
 
   return {
     currentLanguage,
-    t,
-    setLanguage: (languageCode: string) => {
+    t: {
+      ...t,
+      ...legacyT // Merge with legacy translations for backward compatibility
+    } as TranslationTexts & LanguageTranslations,
+    setLanguage: (languageCode: SupportedLanguage) => {
       setCurrentLanguage(languageCode);
       localStorage.setItem("gem-passion-language", languageCode);
       window.dispatchEvent(new CustomEvent("languageChanged", { 
-        detail: { language: languageCode }
+        detail: { language: languageCode } 
       }));
     }
   };
