@@ -55,6 +55,28 @@ export interface LanguageTranslations {
   heroDescription: string;
   exploreCollection: string;
   browseCategories: string;
+  
+  // Best Seller section
+  bestSellerMonth: string;
+  featuredPremium: string;
+  bestSellerDescription: string;
+  addToCartFree: string;
+  limitedStock: string;
+  
+  // New Arrivals section  
+  newArrivals: string;
+  freshFromMines: string;
+  newArrivalsDescription: string;
+  viewAllNew: string;
+  
+  // Wholesale section
+  wholesaleDivision: string;
+  professionalWholesale: string;
+  wholesaleDescription: string;
+  downloadCatalog: string;
+  becomePartner: string;
+  applyWholesale: string;
+  contactWholesale: string;
 }
 
 const translations: Record<string, LanguageTranslations> = {
@@ -112,7 +134,29 @@ const translations: Record<string, LanguageTranslations> = {
     heroTitleEnd: "of Premium Gemstones",
     heroDescription: "Handpicked collection of rare and exquisite gemstones, each telling its own unique story through millions of years of natural formation.",
     exploreCollection: "Explore Collection",
-    browseCategories: "Browse Categories"
+    browseCategories: "Browse Categories",
+    
+    // Best Seller section
+    bestSellerMonth: "Best Seller of the Month",
+    featuredPremium: "Featured Premium Gemstone",
+    bestSellerDescription: "Our most popular gemstone this month, loved by customers worldwide for its exceptional beauty and healing properties.",
+    addToCartFree: "Add to Cart - Free Shipping",
+    limitedStock: "Limited Stock",
+    
+    // New Arrivals section
+    newArrivals: "New Arrivals",
+    freshFromMines: "Fresh from the Mines",
+    newArrivalsDescription: "Latest additions to our collection, featuring newly discovered specimens and rare finds from our global network of trusted suppliers.",
+    viewAllNew: "View All New Arrivals",
+    
+    // Wholesale section
+    wholesaleDivision: "Wholesale Division",
+    professionalWholesale: "Professional Wholesale Catalog",
+    wholesaleDescription: "Premium gemstone collections for jewelry designers, collectors, and retail partners. Competitive pricing with certified authenticity guarantees.",
+    downloadCatalog: "Download Catalog",
+    becomePartner: "Become a Wholesale Partner",
+    applyWholesale: "Apply for Wholesale Account",
+    contactWholesale: "Contact Wholesale Team"
   },
   
   no: {
