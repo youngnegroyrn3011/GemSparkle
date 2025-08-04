@@ -131,7 +131,7 @@ export default function Layout({ children }: LayoutProps) {
                 <div className="flex items-center">
                   <i className="fas fa-user-tie w-5 text-gold mr-3"></i>
                   <div>
-                    <p className="font-medium">Kjellan Sjearmor</p>
+                    <p className="font-medium">Kjellan Spinnargr</p>
                     <p className="text-sm opacity-80">Managing Director</p>
                   </div>
                 </div>
@@ -147,7 +147,7 @@ export default function Layout({ children }: LayoutProps) {
                 <div className="flex items-center mt-4">
                   <i className="fas fa-user w-5 text-gold mr-3"></i>
                   <div>
-                    <p className="font-medium">Belinda Yvonneshirly</p>
+                    <p className="font-medium">Belinda Nyapola</p>
                     <p className="text-sm opacity-80">Assistant Manager</p>
                   </div>
                 </div>
