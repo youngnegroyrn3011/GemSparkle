@@ -73,8 +73,15 @@ export function ObjectUploader({
         getUploadParameters: onGetUploadParameters,
       })
       .on("complete", (result) => {
+        console.log("Upload complete result:", result);
         onComplete?.(result);
         setShowModal(false);
+      })
+      .on("error", (error) => {
+        console.error("Upload error:", error);
+      })
+      .on("upload-error", (file, error) => {
+        console.error("Upload error for file:", file?.name, error);
       })
   );
 

@@ -169,14 +169,23 @@ export default function Admin() {
     };
 
     const handleUploadComplete = (result: UploadResult<Record<string, unknown>, Record<string, unknown>>) => {
+      console.log("Admin upload result:", result);
       if (result.successful && result.successful.length > 0) {
         const uploadedFile = result.successful[0];
         const imageUrl = uploadedFile.uploadURL || "";
+        console.log("Setting image URL:", imageUrl);
         setUploadedImageUrl(imageUrl);
-        setFormData({ ...formData, imageUrl: imageUrl });
+        setFormData(prev => ({ ...prev, imageUrl: imageUrl }));
         toast({
           title: "Upload Complete",
           description: "Image uploaded successfully!",
+        });
+      } else if (result.failed && result.failed.length > 0) {
+        console.error("Upload failed:", result.failed);
+        toast({
+          title: "Upload Failed",
+          description: "Failed to upload image. Please try again.",
+          variant: "destructive",
         });
       }
     };
@@ -184,9 +193,10 @@ export default function Admin() {
     const handleSubmit = (e: React.FormEvent) => {
       e.preventDefault();
       
-      // Use uploaded image URL if available, otherwise fall back to manual input
+      // Use uploaded image URL if available, otherwise fall back to existing image
       const finalImageUrl = uploadedImageUrl || formData.imageUrl;
       
+      // Validate image URL only for new products
       if (!finalImageUrl && !isEditing) {
         toast({
           title: "Error",
@@ -195,12 +205,19 @@ export default function Admin() {
         });
         return;
       }
-
-      onSubmit({
+      
+      // For editing, keep existing image if no new one uploaded
+      const submitData = {
         ...formData,
-        imageUrl: finalImageUrl,
         price: Math.round(parseFloat(formData.price) * 100), // Convert to cents
-      });
+      };
+      
+      // Only include imageUrl if we have one (new upload or existing)
+      if (finalImageUrl) {
+        submitData.imageUrl = finalImageUrl;
+      }
+
+      onSubmit(submitData);
     };
 
     const categories = ["Healing Stones", "Birthstones", "Rare Specimens", "Raw Crystals"];
