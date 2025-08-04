@@ -124,6 +124,124 @@ export default function Home() {
         </div>
       </section>
 
+      {/* Gemstone Education & Insights Section */}
+      <section className="py-20 bg-gradient-to-br from-cream to-white">
+        <div className="container mx-auto px-4">
+          <div className="text-center mb-16">
+            <h3 className="text-4xl font-serif font-bold text-brown mb-4">Gemstone Insights & Education</h3>
+            <p className="text-lg text-brown opacity-70 max-w-3xl mx-auto">
+              Learn about the fascinating world of gemstones with detailed insights about formation, properties, and meanings.
+            </p>
+          </div>
+
+          <div className="grid lg:grid-cols-2 gap-12 items-center mb-16">
+            {/* Educational Content */}
+            <div className="space-y-8">
+              <div className="bg-white rounded-xl p-6 border-l-4 border-gold shadow-md">
+                <div className="flex items-center mb-4">
+                  <div className="w-12 h-12 bg-gold rounded-full flex items-center justify-center mr-4">
+                    <i className="fas fa-microscope text-white text-lg"></i>
+                  </div>
+                  <h4 className="text-xl font-semibold text-brown">How to Identify Authentic Gemstones</h4>
+                </div>
+                <p className="text-brown opacity-80 leading-relaxed">
+                  Look for natural inclusions, check hardness ratings, examine color consistency, and request certification. 
+                  Authentic gemstones have unique internal characteristics that synthetic stones lack.
+                </p>
+              </div>
+
+              <div className="bg-white rounded-xl p-6 border-l-4 border-bronze shadow-md">
+                <div className="flex items-center mb-4">
+                  <div className="w-12 h-12 bg-bronze rounded-full flex items-center justify-center mr-4">
+                    <i className="fas fa-shield-alt text-white text-lg"></i>
+                  </div>
+                  <h4 className="text-xl font-semibold text-brown">Caring for Your Gemstones</h4>
+                </div>
+                <p className="text-brown opacity-80 leading-relaxed">
+                  Store separately to prevent scratching, clean with soft brushes and mild soap, avoid harsh chemicals, 
+                  and protect from extreme temperature changes to maintain their natural beauty.
+                </p>
+              </div>
+
+              <div className="bg-white rounded-xl p-6 border-l-4 border-gold shadow-md">
+                <div className="flex items-center mb-4">
+                  <div className="w-12 h-12 bg-gold rounded-full flex items-center justify-center mr-4">
+                    <i className="fas fa-mountain text-white text-lg"></i>
+                  </div>
+                  <h4 className="text-xl font-semibold text-brown">Understanding Formation Origins</h4>
+                </div>
+                <p className="text-brown opacity-80 leading-relaxed">
+                  Gemstones form over millions of years through geological processes involving heat, pressure, and mineral solutions. 
+                  Each location produces unique characteristics visible in the crystal structure.
+                </p>
+              </div>
+            </div>
+
+            {/* Visual Feature */}
+            <div className="relative">
+              <div className="bg-gradient-to-br from-gold to-bronze rounded-2xl p-8 text-white">
+                <div className="text-center space-y-6">
+                  <div className="w-20 h-20 mx-auto bg-white/20 rounded-full flex items-center justify-center">
+                    <i className="fas fa-gem text-4xl"></i>
+                  </div>
+                  <h4 className="text-2xl font-serif font-bold">Quality Guarantee</h4>
+                  <p className="opacity-90 leading-relaxed">
+                    Every gemstone in our collection comes with detailed certification including origin, 
+                    treatment history, and authenticity verification from certified gemologists.
+                  </p>
+                  <div className="grid grid-cols-3 gap-4 text-center">
+                    <div>
+                      <div className="text-2xl font-bold">100%</div>
+                      <div className="text-sm opacity-80">Authentic</div>
+                    </div>
+                    <div>
+                      <div className="text-2xl font-bold">15+</div>
+                      <div className="text-sm opacity-80">Countries</div>
+                    </div>
+                    <div>
+                      <div className="text-2xl font-bold">500+</div>
+                      <div className="text-sm opacity-80">Specimens</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Quick Reference Guide */}
+          <div className="bg-white rounded-2xl p-8 shadow-lg">
+            <h4 className="text-2xl font-serif font-bold text-brown text-center mb-8">Quick Reference: Mohs Hardness Scale</h4>
+            <div className="grid md:grid-cols-5 gap-4">
+              <div className="text-center p-4 bg-beige rounded-lg">
+                <div className="text-2xl font-bold text-gold mb-2">7</div>
+                <div className="text-sm font-semibold text-brown">Quartz</div>
+                <div className="text-xs text-brown opacity-70">Most crystals</div>
+              </div>
+              <div className="text-center p-4 bg-beige rounded-lg">
+                <div className="text-2xl font-bold text-gold mb-2">6-7</div>
+                <div className="text-sm font-semibold text-brown">Charoite</div>
+                <div className="text-xs text-brown opacity-70">Rare specimens</div>
+              </div>
+              <div className="text-center p-4 bg-beige rounded-lg">
+                <div className="text-2xl font-bold text-gold mb-2">9</div>
+                <div className="text-sm font-semibold text-brown">Sapphire</div>
+                <div className="text-xs text-brown opacity-70">Premium gems</div>
+              </div>
+              <div className="text-center p-4 bg-beige rounded-lg">
+                <div className="text-2xl font-bold text-gold mb-2">10</div>
+                <div className="text-sm font-semibold text-brown">Diamond</div>
+                <div className="text-xs text-brown opacity-70">Hardest natural</div>
+              </div>
+              <div className="text-center p-4 bg-beige rounded-lg">
+                <div className="text-2xl font-bold text-gold mb-2">6.5-7</div>
+                <div className="text-sm font-semibold text-brown">Citrine</div>
+                <div className="text-xs text-brown opacity-70">Birthstones</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* Categories Section */}
       <section id="categories" className="py-20 bg-beige">
         <div className="container mx-auto px-4">
