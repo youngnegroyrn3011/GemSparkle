@@ -1,10 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
 import Layout from "@/components/Layout";
 import ProductCard from "@/components/ProductCard";
 import { type Product } from "@/lib/types";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export default function Home() {
+  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const { data: products, isLoading, error } = useQuery<Product[]>({
     queryKey: ["/api/products"],
   });
@@ -17,6 +19,21 @@ export default function Home() {
       "Raw Crystals": products.filter(p => p.category === "Raw Crystals"),
     };
     return categories;
+  };
+
+  const getFilteredProducts = () => {
+    if (!selectedCategory || !products) return products || [];
+    return products.filter(p => p.category === selectedCategory);
+  };
+
+  const handleCategoryClick = (category: string) => {
+    if (selectedCategory === category) {
+      setSelectedCategory(null); // Clear filter if same category clicked
+    } else {
+      setSelectedCategory(category);
+      // Scroll to products section
+      document.getElementById('products')?.scrollIntoView({ behavior: 'smooth' });
+    }
   };
 
   return (
@@ -110,6 +127,21 @@ export default function Home() {
             </div>
           )}
 
+          {selectedCategory && (
+            <div className="text-center mb-8">
+              <div className="inline-flex items-center bg-gold/20 rounded-full px-6 py-3 border-2 border-gold">
+                <i className="fas fa-filter text-gold mr-2"></i>
+                <span className="text-brown font-semibold">Showing: {selectedCategory}</span>
+                <button
+                  onClick={() => setSelectedCategory(null)}
+                  className="ml-3 text-brown hover:text-gold transition-colors"
+                >
+                  <i className="fas fa-times"></i>
+                </button>
+              </div>
+            </div>
+          )}
+
           {isLoading ? (
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
               {[...Array(6)].map((_, i) => (
@@ -129,9 +161,34 @@ export default function Home() {
             </div>
           ) : (
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-              {products?.map((product) => (
-                <ProductCard key={product.id} product={product} />
-              ))}
+              {getFilteredProducts().length > 0 ? (
+                getFilteredProducts().map((product) => (
+                  <ProductCard key={product.id} product={product} />
+                ))
+              ) : (
+                <div className="col-span-full text-center py-12">
+                  <div className="bg-white rounded-lg p-8 border border-soft-teal">
+                    <i className="fas fa-gem text-4xl text-gold mb-4"></i>
+                    <h4 className="text-xl font-semibold text-brown mb-2">
+                      {selectedCategory ? `No ${selectedCategory} Available` : 'No Products Available'}
+                    </h4>
+                    <p className="text-brown opacity-70 mb-4">
+                      {selectedCategory 
+                        ? `We don't currently have any ${selectedCategory.toLowerCase()} in stock. Please check back soon or explore other collections.`
+                        : 'We are currently updating our inventory. Please check back soon.'
+                      }
+                    </p>
+                    {selectedCategory && (
+                      <button
+                        onClick={() => setSelectedCategory(null)}
+                        className="bg-gold text-white px-6 py-2 rounded-lg hover:bg-bronze transition-colors"
+                      >
+                        View All Products
+                      </button>
+                    )}
+                  </div>
+                </div>
+              )}
             </div>
           )}
         </div>
@@ -258,39 +315,85 @@ export default function Home() {
       {/* Category Navigation - inspired by silverandgem layout */}
       <section className="py-12 bg-light-blue">
         <div className="container mx-auto px-4">
+          <div className="text-center mb-8">
+            <h3 className="text-2xl font-serif font-bold text-brown mb-2">Quick Collection Access</h3>
+            <p className="text-brown opacity-70">Click any category to filter products below</p>
+          </div>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-            <div className="bg-white rounded-lg p-6 text-center hover:shadow-md transition-shadow cursor-pointer border border-soft-teal">
+            <div 
+              onClick={() => handleCategoryClick("Healing Stones")}
+              className={`bg-white rounded-lg p-6 text-center hover:shadow-md transition-all duration-300 cursor-pointer border-2 transform hover:scale-105 ${
+                selectedCategory === "Healing Stones" ? "border-gold shadow-lg scale-105 bg-gold/10" : "border-soft-teal"
+              }`}
+            >
               <div className="mb-3">
-                <i className="fas fa-water text-2xl text-blue-600"></i>
+                <i className={`fas fa-water text-2xl ${selectedCategory === "Healing Stones" ? "text-gold" : "text-blue-600"}`}></i>
               </div>
               <h4 className="font-semibold text-brown text-sm">HEALING STONES</h4>
               <p className="text-xs text-brown opacity-70 mt-1">Wellness & Spiritual</p>
+              <p className="text-xs text-gold font-semibold mt-2">
+                {categorizeProducts(products || [])["Healing Stones"]?.length || 0} items
+              </p>
             </div>
 
-            <div className="bg-white rounded-lg p-6 text-center hover:shadow-md transition-shadow cursor-pointer border border-soft-teal">
+            <div 
+              onClick={() => handleCategoryClick("Birthstones")}
+              className={`bg-white rounded-lg p-6 text-center hover:shadow-md transition-all duration-300 cursor-pointer border-2 transform hover:scale-105 ${
+                selectedCategory === "Birthstones" ? "border-gold shadow-lg scale-105 bg-gold/10" : "border-soft-teal"
+              }`}
+            >
               <div className="mb-3">
-                <i className="fas fa-star text-2xl text-yellow-600"></i>
+                <i className={`fas fa-star text-2xl ${selectedCategory === "Birthstones" ? "text-gold" : "text-yellow-600"}`}></i>
               </div>
               <h4 className="font-semibold text-brown text-sm">BIRTHSTONES</h4>
               <p className="text-xs text-brown opacity-70 mt-1">Monthly Traditions</p>
+              <p className="text-xs text-gold font-semibold mt-2">
+                {categorizeProducts(products || [])["Birthstones"]?.length || 0} items
+              </p>
             </div>
 
-            <div className="bg-white rounded-lg p-6 text-center hover:shadow-md transition-shadow cursor-pointer border border-soft-teal">
+            <div 
+              onClick={() => handleCategoryClick("Rare Specimens")}
+              className={`bg-white rounded-lg p-6 text-center hover:shadow-md transition-all duration-300 cursor-pointer border-2 transform hover:scale-105 ${
+                selectedCategory === "Rare Specimens" ? "border-gold shadow-lg scale-105 bg-gold/10" : "border-soft-teal"
+              }`}
+            >
               <div className="mb-3">
-                <i className="fas fa-gem text-2xl text-purple-600"></i>
+                <i className={`fas fa-gem text-2xl ${selectedCategory === "Rare Specimens" ? "text-gold" : "text-purple-600"}`}></i>
               </div>
               <h4 className="font-semibold text-brown text-sm">RARE SPECIMENS</h4>
               <p className="text-xs text-brown opacity-70 mt-1">Collector Grade</p>
+              <p className="text-xs text-gold font-semibold mt-2">
+                {categorizeProducts(products || [])["Rare Specimens"]?.length || 0} items
+              </p>
             </div>
 
-            <div className="bg-white rounded-lg p-6 text-center hover:shadow-md transition-shadow cursor-pointer border border-soft-teal">
+            <div 
+              onClick={() => handleCategoryClick("Raw Crystals")}
+              className={`bg-white rounded-lg p-6 text-center hover:shadow-md transition-all duration-300 cursor-pointer border-2 transform hover:scale-105 ${
+                selectedCategory === "Raw Crystals" ? "border-gold shadow-lg scale-105 bg-gold/10" : "border-soft-teal"
+              }`}
+            >
               <div className="mb-3">
-                <i className="fas fa-leaf text-2xl text-green-600"></i>
+                <i className={`fas fa-leaf text-2xl ${selectedCategory === "Raw Crystals" ? "text-gold" : "text-green-600"}`}></i>
               </div>
               <h4 className="font-semibold text-brown text-sm">RAW CRYSTALS</h4>
               <p className="text-xs text-brown opacity-70 mt-1">Natural Formations</p>
+              <p className="text-xs text-gold font-semibold mt-2">
+                {categorizeProducts(products || [])["Raw Crystals"]?.length || 0} items
+              </p>
             </div>
           </div>
+          {selectedCategory && (
+            <div className="text-center mt-6">
+              <button
+                onClick={() => setSelectedCategory(null)}
+                className="bg-gold text-white px-6 py-2 rounded-lg hover:bg-bronze transition-colors duration-300"
+              >
+                <i className="fas fa-times mr-2"></i>Clear Filter
+              </button>
+            </div>
+          )}
         </div>
       </section>
 
@@ -306,9 +409,14 @@ export default function Home() {
 
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
             {categorizeProducts(products || []).hasOwnProperty("Healing Stones") && (
-              <div className="bg-white rounded-lg p-6 shadow-sm hover:shadow-md transition-shadow cursor-pointer border border-soft-teal">
+              <div 
+                onClick={() => handleCategoryClick("Healing Stones")}
+                className={`bg-white rounded-lg p-6 shadow-sm hover:shadow-md transition-all duration-300 cursor-pointer border-2 transform hover:scale-105 ${
+                  selectedCategory === "Healing Stones" ? "border-gold shadow-lg scale-105 bg-gold/10" : "border-soft-teal"
+                }`}
+              >
                 <div className="aspect-square bg-light-blue rounded-lg mb-4 flex items-center justify-center">
-                  <i className="fas fa-water text-3xl text-blue-600"></i>
+                  <i className={`fas fa-water text-3xl ${selectedCategory === "Healing Stones" ? "text-gold" : "text-blue-600"}`}></i>
                 </div>
                 <h4 className="text-lg font-semibold text-brown mb-2">Healing Stones</h4>
                 <p className="text-brown opacity-70 text-sm mb-3">Gemstones for wellness and spiritual healing</p>
@@ -319,9 +427,14 @@ export default function Home() {
             )}
 
             {categorizeProducts(products || []).hasOwnProperty("Birthstones") && (
-              <div className="bg-white rounded-lg p-6 shadow-sm hover:shadow-md transition-shadow cursor-pointer border border-soft-teal">
+              <div 
+                onClick={() => handleCategoryClick("Birthstones")}
+                className={`bg-white rounded-lg p-6 shadow-sm hover:shadow-md transition-all duration-300 cursor-pointer border-2 transform hover:scale-105 ${
+                  selectedCategory === "Birthstones" ? "border-gold shadow-lg scale-105 bg-gold/10" : "border-soft-teal"
+                }`}
+              >
                 <div className="aspect-square bg-dusty-pink rounded-lg mb-4 flex items-center justify-center">
-                  <i className="fas fa-star text-3xl text-yellow-600"></i>
+                  <i className={`fas fa-star text-3xl ${selectedCategory === "Birthstones" ? "text-gold" : "text-yellow-600"}`}></i>
                 </div>
                 <h4 className="text-lg font-semibold text-brown mb-2">Birthstones</h4>
                 <p className="text-brown opacity-70 text-sm mb-3">Traditional monthly birthstone collection</p>
@@ -332,9 +445,14 @@ export default function Home() {
             )}
 
             {categorizeProducts(products || []).hasOwnProperty("Rare Specimens") && (
-              <div className="bg-white rounded-lg p-6 shadow-sm hover:shadow-md transition-shadow cursor-pointer border border-soft-teal">
+              <div 
+                onClick={() => handleCategoryClick("Rare Specimens")}
+                className={`bg-white rounded-lg p-6 shadow-sm hover:shadow-md transition-all duration-300 cursor-pointer border-2 transform hover:scale-105 ${
+                  selectedCategory === "Rare Specimens" ? "border-gold shadow-lg scale-105 bg-gold/10" : "border-soft-teal"
+                }`}
+              >
                 <div className="aspect-square bg-light-blue rounded-lg mb-4 flex items-center justify-center">
-                  <i className="fas fa-gem text-3xl text-purple-600"></i>
+                  <i className={`fas fa-gem text-3xl ${selectedCategory === "Rare Specimens" ? "text-gold" : "text-purple-600"}`}></i>
                 </div>
                 <h4 className="text-lg font-semibold text-brown mb-2">Rare Specimens</h4>
                 <p className="text-brown opacity-70 text-sm mb-3">Unique and collector-grade gemstones</p>
@@ -345,9 +463,14 @@ export default function Home() {
             )}
 
             {categorizeProducts(products || []).hasOwnProperty("Raw Crystals") && (
-              <div className="bg-white rounded-lg p-6 shadow-sm hover:shadow-md transition-shadow cursor-pointer border border-soft-teal">
+              <div 
+                onClick={() => handleCategoryClick("Raw Crystals")}
+                className={`bg-white rounded-lg p-6 shadow-sm hover:shadow-md transition-all duration-300 cursor-pointer border-2 transform hover:scale-105 ${
+                  selectedCategory === "Raw Crystals" ? "border-gold shadow-lg scale-105 bg-gold/10" : "border-soft-teal"
+                }`}
+              >
                 <div className="aspect-square bg-sage-green rounded-lg mb-4 flex items-center justify-center">
-                  <i className="fas fa-leaf text-3xl text-green-600"></i>
+                  <i className={`fas fa-leaf text-3xl ${selectedCategory === "Raw Crystals" ? "text-gold" : "text-green-600"}`}></i>
                 </div>
                 <h4 className="text-lg font-semibold text-brown mb-2">Raw Crystals</h4>
                 <p className="text-brown opacity-70 text-sm mb-3">Natural unpolished crystal formations</p>
