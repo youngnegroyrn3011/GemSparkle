@@ -99,9 +99,9 @@ export default function Home() {
   };
 
   const handleContactWholesale = () => {
-    // WhatsApp integration for wholesale inquiries
+    // WhatsApp integration for wholesale inquiries - Using Director's contact
     const message = encodeURIComponent("Hello! I'm interested in your wholesale gemstone collections. Could you please provide more information about your wholesale program?");
-    const whatsappUrl = `https://wa.me/6596835550?text=${message}`;
+    const whatsappUrl = `https://wa.me/4792825134?text=${message}`;
     window.open(whatsappUrl, '_blank');
   };
 
