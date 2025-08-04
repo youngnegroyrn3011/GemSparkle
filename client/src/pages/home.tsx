@@ -81,22 +81,7 @@ export default function Home() {
     }
   };
 
-  const handleCatalogDownload = (catalogType: string) => {
-    // Simulate catalog download
-    toast({
-      title: "Catalog Download",
-      description: `${catalogType} catalog is being prepared for download. Check your email in a few minutes.`,
-      variant: "default"
-    });
-    
-    // In a real implementation, this would trigger a file download or email
-    const link = document.createElement('a');
-    link.href = '#';
-    link.download = `${catalogType.toLowerCase().replace(' ', '-')}-catalog.pdf`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-  };
+
 
   const handleContactWholesale = () => {
     // WhatsApp integration for wholesale inquiries - Using Director's contact
@@ -844,14 +829,14 @@ export default function Home() {
                 t.language === 'zh' ? '批发部门' :
                 'Wholesale Division'}</span>
             </div>
-            <h3 className="text-3xl font-serif font-bold text-cream mb-4">{t.language === 'es' ? 'Catálogo Mayorista Profesional' :
-              t.language === 'fr' ? 'Catalogue Grossiste Professionnel' :
-              t.language === 'de' ? 'Professioneller Großhandelskatalog' :
-              t.language === 'no' ? 'Profesjonell Engros Katalog' :
-              t.language === 'sw' ? 'Katalogu ya Jumla ya Kitaaluma' :
-              t.language === 'ar' ? 'كتالوج الجملة المهني' :
-              t.language === 'zh' ? '专业批发目录' :
-              'Professional Wholesale Catalog'}</h3>
+            <h3 className="text-3xl font-serif font-bold text-cream mb-4">{t.language === 'es' ? 'Programa de Socios Mayoristas' :
+              t.language === 'fr' ? 'Programme de Partenaires Grossistes' :
+              t.language === 'de' ? 'Großhandels-Partnerprogramm' :
+              t.language === 'no' ? 'Engros Partner Program' :
+              t.language === 'sw' ? 'Mpango wa Washirika wa Jumla' :
+              t.language === 'ar' ? 'برنامج شركاء الجملة' :
+              t.language === 'zh' ? '批发合作伙伴计划' :
+              'Wholesale Partnership Program'}</h3>
             <p className="text-lg text-cream/80 max-w-2xl mx-auto">
               {t.language === 'es' ? 'Colecciones de gemas premium para diseñadores de joyas, coleccionistas y socios minoristas. Precios competitivos con garantías de autenticidad certificada.' :
                t.language === 'fr' ? 'Collections de pierres précieuses premium pour les créateurs de bijoux, collectionneurs et partenaires de vente au détail. Tarifs compétitifs avec garanties d\'authenticité certifiée.' :
@@ -864,100 +849,7 @@ export default function Home() {
             </p>
           </div>
           
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
-            <div className="bg-cream/10 backdrop-blur-sm rounded-xl p-6 border border-gold/20 hover:border-gold/40 transition-all">
-              <div className="text-center mb-4">
-                <div className="w-16 h-16 bg-gold rounded-full flex items-center justify-center mx-auto mb-3">
-                  <i className="fas fa-gem text-brown text-2xl"></i>
-                </div>
-                <h4 className="text-xl font-serif font-semibold text-cream mb-2">Healing Stones Collection</h4>
-                <p className="text-cream/70 text-sm">50+ varieties in bulk quantities</p>
-              </div>
-              <div className="space-y-2 text-sm text-cream/80 mb-4">
-                <div className="flex justify-between">
-                  <span>Minimum Order:</span>
-                  <span className="text-gold">$500</span>
-                </div>
-                <div className="flex justify-between">
-                  <span>Bulk Discount:</span>
-                  <span className="text-gold">15-30%</span>
-                </div>
-                <div className="flex justify-between">
-                  <span>Certification:</span>
-                  <span className="text-gold">Included</span>
-                </div>
-              </div>
-              <Button 
-                onClick={() => handleCatalogDownload('Healing Stones Collection')}
-                className="w-full bg-gold text-brown py-2 rounded-lg hover:bg-bronze hover:text-cream transition-all font-semibold"
-              >
-                <i className="fas fa-download mr-2"></i>
-                Download Catalog
-              </Button>
-            </div>
-            
-            <div className="bg-cream/10 backdrop-blur-sm rounded-xl p-6 border border-gold/20 hover:border-gold/40 transition-all">
-              <div className="text-center mb-4">
-                <div className="w-16 h-16 bg-gold rounded-full flex items-center justify-center mx-auto mb-3">
-                  <i className="fas fa-star text-brown text-2xl"></i>
-                </div>
-                <h4 className="text-xl font-serif font-semibold text-cream mb-2">Rare Specimens</h4>
-                <p className="text-cream/70 text-sm">Exclusive collector grade pieces</p>
-              </div>
-              <div className="space-y-2 text-sm text-cream/80 mb-4">
-                <div className="flex justify-between">
-                  <span>Minimum Order:</span>
-                  <span className="text-gold">$1,000</span>
-                </div>
-                <div className="flex justify-between">
-                  <span>Bulk Discount:</span>
-                  <span className="text-gold">20-40%</span>
-                </div>
-                <div className="flex justify-between">
-                  <span>Certification:</span>
-                  <span className="text-gold">Premium</span>
-                </div>
-              </div>
-              <Button 
-                onClick={() => handleCatalogDownload('Rare Specimens Collection')}
-                className="w-full bg-gold text-brown py-2 rounded-lg hover:bg-bronze hover:text-cream transition-all font-semibold"
-              >
-                <i className="fas fa-download mr-2"></i>
-                Download Catalog
-              </Button>
-            </div>
-            
-            <div className="bg-cream/10 backdrop-blur-sm rounded-xl p-6 border border-gold/20 hover:border-gold/40 transition-all">
-              <div className="text-center mb-4">
-                <div className="w-16 h-16 bg-gold rounded-full flex items-center justify-center mx-auto mb-3">
-                  <i className="fas fa-industry text-brown text-2xl"></i>
-                </div>
-                <h4 className="text-xl font-serif font-semibold text-cream mb-2">Raw Crystals</h4>
-                <p className="text-cream/70 text-sm">Uncut specimens by the kilogram</p>
-              </div>
-              <div className="space-y-2 text-sm text-cream/80 mb-4">
-                <div className="flex justify-between">
-                  <span>Minimum Order:</span>
-                  <span className="text-gold">$300</span>
-                </div>
-                <div className="flex justify-between">
-                  <span>Bulk Discount:</span>
-                  <span className="text-gold">10-25%</span>
-                </div>
-                <div className="flex justify-between">
-                  <span>Certification:</span>
-                  <span className="text-gold">Standard</span>
-                </div>
-              </div>
-              <Button 
-                onClick={() => handleCatalogDownload('Raw Crystals Collection')}
-                className="w-full bg-gold text-brown py-2 rounded-lg hover:bg-bronze hover:text-cream transition-all font-semibold"
-              >
-                <i className="fas fa-download mr-2"></i>
-                Download Catalog
-              </Button>
-            </div>
-          </div>
+
           
           <div className="text-center mt-10">
             <div className="bg-cream/10 backdrop-blur-sm rounded-xl p-6 max-w-2xl mx-auto border border-gold/20">
