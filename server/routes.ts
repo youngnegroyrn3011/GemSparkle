@@ -2,7 +2,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 // import { createPaypalOrder, capturePaypalOrder, loadPaypalDefault } from "./paypal";
-import { insertProductSchema, insertCartItemSchema, insertOrderSchema, insertProductImageSchema } from "@shared/schema";
+import { insertProductSchema, insertCartItemSchema, insertOrderSchema, insertProductImageSchema, insertUploadedImageSchema } from "@shared/schema";
 import { z } from "zod";
 import { ObjectStorageService, ObjectNotFoundError } from "./objectStorage";
 
