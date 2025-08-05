@@ -17,6 +17,7 @@ Preferred communication style: Simple, everyday language.
 - **Layout**: Responsive design with mobile-first approach using CSS Grid and Flexbox
 - **Customer Support**: Integrated WhatsApp floating button and contact section for direct customer communication
 - **Internationalization**: Comprehensive translation system supporting English, Norwegian, Swahili, and Afrikaans with smart text matching and context-aware translations
+- **Gallery Integration**: Public gallery displaying all gemstone photos from uploaded database with featured filtering toggle
 
 ## Backend Architecture
 - **Runtime**: Node.js with Express.js server
@@ -66,6 +67,16 @@ Preferred communication style: Simple, everyday language.
 - **HTML Support**: Translates HTML content while preserving markup structure
 - **User Preference Storage**: Language selection persisted in browser localStorage
 - **Smart Fallbacks**: Graceful degradation to English when translations unavailable
+
+## Gallery System Integration (New)
+- **Database-Driven Gallery**: Public gallery displays all gemstone photos from uploaded database
+- **Featured Filter Toggle**: Toggle between all gemstones and featured-only display
+- **Advanced Search**: Search by name, description, tags, origin with category filtering
+- **Gallery Statistics**: Dynamic stats showing total, featured, and in-stock counts
+- **View Tracking**: Automatic tracking of gemstone popularity through view counts
+- **Responsive Grid**: Adaptive layout supporting 2-4 columns based on screen size
+- **Detail Modals**: Rich gemstone detail views with specifications and metaphysical properties
+- **WhatsApp Integration**: Direct customer inquiry system for specific gemstones
 
 # External Dependencies
 

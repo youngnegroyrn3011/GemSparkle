@@ -22,11 +22,12 @@ import {
 export function PublicGallery() {
   const [searchTerm, setSearchTerm] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('all');
+  const [showFeaturedOnly, setShowFeaturedOnly] = useState(false);
   const [selectedImage, setSelectedImage] = useState<UploadedImage | null>(null);
   const { translate } = useTranslator();
 
   // Query for public images (all gemstones from database)
-  const { data: images = [], isLoading } = useQuery({
+  const { data: allImages = [], isLoading } = useQuery({
     queryKey: ['/api/uploaded-images', { search: searchTerm, category: categoryFilter }],
     queryFn: async () => {
       const params = new URLSearchParams();
@@ -39,6 +40,11 @@ export function PublicGallery() {
       return response.json();
     }
   });
+
+  // Filter images based on featured status
+  const images = showFeaturedOnly 
+    ? allImages.filter((img: UploadedImage) => img.featured)
+    : allImages;
 
   // Track view when image is opened
   const handleImageClick = async (image: UploadedImage) => {
@@ -81,32 +87,59 @@ export function PublicGallery() {
 
         {/* Search and Filters */}
         <div className="mb-8">
-          <div className="flex flex-col sm:flex-row gap-4 max-w-2xl mx-auto">
-            <div className="flex-1">
-              <div className="relative">
-                <Search className="absolute left-3 top-3 w-4 h-4 text-gray-400" />
-                <Input
-                  placeholder={translate('Search gemstones...', 'product')}
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  className="pl-10 border-brown/20 focus:border-gold"
-                />
+          <div className="flex flex-col gap-4 max-w-3xl mx-auto">
+            {/* Search and Category Row */}
+            <div className="flex flex-col sm:flex-row gap-4">
+              <div className="flex-1">
+                <div className="relative">
+                  <Search className="absolute left-3 top-3 w-4 h-4 text-gray-400" />
+                  <Input
+                    placeholder={translate('Search gemstones...', 'product')}
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    className="pl-10 border-brown/20 focus:border-gold"
+                  />
+                </div>
+              </div>
+              
+              <Select value={categoryFilter} onValueChange={setCategoryFilter}>
+                <SelectTrigger className="w-48 border-brown/20 focus:border-gold">
+                  <SelectValue placeholder={translate('All Categories', 'product')} />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">{translate('All Categories', 'product')}</SelectItem>
+                  {categories.map(category => (
+                    <SelectItem key={category} value={category}>
+                      {translate(category, 'product')}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            {/* Featured Filter Toggle */}
+            <div className="flex justify-center">
+              <div className="flex items-center gap-3 bg-white rounded-lg border border-brown/20 p-2">
+                <Button
+                  variant={!showFeaturedOnly ? "default" : "outline"}
+                  size="sm"
+                  onClick={() => setShowFeaturedOnly(false)}
+                  className={!showFeaturedOnly ? "bg-brown text-white" : "text-brown border-brown/20"}
+                >
+                  <Gem className="w-4 h-4 mr-1" />
+                  {translate('All Gemstones', 'product')} ({allImages.length})
+                </Button>
+                <Button
+                  variant={showFeaturedOnly ? "default" : "outline"}
+                  size="sm"
+                  onClick={() => setShowFeaturedOnly(true)}
+                  className={showFeaturedOnly ? "bg-gold text-white" : "text-gold border-gold/20"}
+                >
+                  <Star className="w-4 h-4 mr-1" />
+                  {translate('Featured Only', 'product')} ({allImages.filter((img: UploadedImage) => img.featured).length})
+                </Button>
               </div>
             </div>
-            
-            <Select value={categoryFilter} onValueChange={setCategoryFilter}>
-              <SelectTrigger className="w-48 border-brown/20 focus:border-gold">
-                <SelectValue placeholder={translate('All Categories', 'product')} />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">{translate('All Categories', 'product')}</SelectItem>
-                {categories.map(category => (
-                  <SelectItem key={category} value={category}>
-                    {translate(category, 'product')}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
           </div>
         </div>
 
@@ -129,11 +162,20 @@ export function PublicGallery() {
         {!isLoading && images.length > 0 && (
           <div className="text-center mb-8">
             <div className="flex flex-wrap justify-center gap-4 text-sm text-brown/70">
-              <span>{images.length} {translate('gemstones available', 'product')}</span>
-              <span>•</span>
-              <span>{images.filter((img: UploadedImage) => img.featured).length} {translate('featured', 'product')}</span>
+              <span>
+                {showFeaturedOnly 
+                  ? `${images.length} ${translate('featured gemstones', 'product')}` 
+                  : `${images.length} ${translate('gemstones available', 'product')}`
+                }
+              </span>
               <span>•</span>
               <span>{images.filter((img: UploadedImage) => img.stock).length} {translate('in stock', 'product')}</span>
+              {!showFeaturedOnly && (
+                <>
+                  <span>•</span>
+                  <span>{images.filter((img: UploadedImage) => img.featured).length} {translate('featured', 'product')}</span>
+                </>
+              )}
             </div>
           </div>
         )}
@@ -145,11 +187,25 @@ export function PublicGallery() {
               <div className="text-center py-12">
                 <Gem className="w-16 h-16 text-brown/40 mx-auto mb-4" />
                 <h3 className="text-xl font-semibold text-brown mb-2">
-                  {translate('No gemstones found', 'product')}
+                  {showFeaturedOnly 
+                    ? translate('No featured gemstones found', 'product')
+                    : translate('No gemstones found', 'product')
+                  }
                 </h3>
                 <p className="text-brown/60">
-                  {translate('Try adjusting your search or filters', 'product')}
+                  {showFeaturedOnly 
+                    ? translate('No featured gemstones match your search criteria', 'product')
+                    : translate('Try adjusting your search or filters', 'product')
+                  }
                 </p>
+                {showFeaturedOnly && allImages.length > 0 && (
+                  <Button 
+                    className="mt-4 bg-brown text-white hover:bg-brown/80"
+                    onClick={() => setShowFeaturedOnly(false)}
+                  >
+                    {translate('View All Gemstones', 'product')}
+                  </Button>
+                )}
               </div>
             ) : (
               <div className="grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
