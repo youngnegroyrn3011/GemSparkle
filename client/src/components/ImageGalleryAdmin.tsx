@@ -37,7 +37,7 @@ import {
  */
 export function ImageGalleryAdmin() {
   const [searchTerm, setSearchTerm] = useState('');
-  const [categoryFilter, setCategoryFilter] = useState('');
+  const [categoryFilter, setCategoryFilter] = useState('all');
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [selectedImages, setSelectedImages] = useState<string[]>([]);
   const [editingImage, setEditingImage] = useState<UploadedImage | null>(null);
@@ -52,7 +52,7 @@ export function ImageGalleryAdmin() {
     queryFn: async () => {
       const params = new URLSearchParams();
       if (searchTerm) params.append('search', searchTerm);
-      if (categoryFilter) params.append('category', categoryFilter);
+      if (categoryFilter && categoryFilter !== 'all') params.append('category', categoryFilter);
       
       const url = `/api/uploaded-images${params.toString() ? '?' + params.toString() : ''}`;
       const response = await fetch(url);
@@ -326,7 +326,7 @@ export function ImageGalleryAdmin() {
                 <SelectValue placeholder="Filter by category" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="">All Categories</SelectItem>
+                <SelectItem value="all">All Categories</SelectItem>
                 {categories.map(category => (
                   <SelectItem key={category} value={category}>{category}</SelectItem>
                 ))}
