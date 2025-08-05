@@ -15,6 +15,7 @@ Preferred communication style: Simple, everyday language.
 - **Styling**: Tailwind CSS with custom gemstone-themed color palette (cream, beige, gold, bronze, brown, charcoal)
 - **State Management**: TanStack Query for server state management and custom React Context for cart state
 - **Layout**: Responsive design with mobile-first approach using CSS Grid and Flexbox
+- **Mobile Navigation**: Dropdown navigation menu for small screens with hamburger toggle and overlay
 - **Customer Support**: Integrated WhatsApp floating button and contact section for direct customer communication
 - **Internationalization**: Comprehensive translation system supporting English, Norwegian, Swahili, and Afrikaans with smart text matching and context-aware translations
 - **Gallery Integration**: Public gallery displaying all gemstone photos from uploaded database with featured filtering toggle

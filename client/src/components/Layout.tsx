@@ -17,6 +17,7 @@ interface LayoutProps {
 export default function Layout({ children }: LayoutProps) {
   const [cartOpen, setCartOpen] = useState(false);
   const [adminOpen, setAdminOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [location] = useLocation();
   const { cartItems } = useCart();
   const { t } = useLanguage();
@@ -28,6 +29,12 @@ export default function Layout({ children }: LayoutProps) {
     if (element) {
       element.scrollIntoView({ behavior: 'smooth' });
     }
+    setMobileMenuOpen(false); // Close mobile menu after navigation
+  };
+
+  const handleMobileNavClick = (action: () => void) => {
+    action();
+    setMobileMenuOpen(false);
   };
 
   return (
@@ -82,8 +89,8 @@ export default function Layout({ children }: LayoutProps) {
               </button>
             </nav>
 
-            {/* Language, Currency, Cart & Admin */}
-            <div className="flex items-center space-x-2">
+            {/* Language, Currency, Cart & Admin - Desktop */}
+            <div className="hidden md:flex items-center space-x-2">
               <LanguageSelector variant="header" />
               <CurrencySelector />
               <Button
@@ -105,9 +112,104 @@ export default function Layout({ children }: LayoutProps) {
                 <i className="fas fa-cog mr-2"></i>{t.admin}
               </Button>
             </div>
+
+            {/* Mobile Menu Button & Cart */}
+            <div className="flex md:hidden items-center space-x-2">
+              <Button
+                variant="ghost"
+                onClick={() => setCartOpen(true)}
+                className="relative p-2 text-brown hover:text-gold transition-colors"
+              >
+                <i className="fas fa-shopping-cart text-lg"></i>
+                {cartItemCount > 0 && (
+                  <Badge className="absolute -top-1 -right-1 bg-gold text-white text-xs rounded-full w-5 h-5 flex items-center justify-center p-0">
+                    {cartItemCount}
+                  </Badge>
+                )}
+              </Button>
+              <Button
+                variant="ghost"
+                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                className="p-2 text-brown hover:text-gold transition-colors"
+              >
+                <i className={`fas ${mobileMenuOpen ? 'fa-times' : 'fa-bars'} text-lg`}></i>
+              </Button>
+            </div>
           </div>
         </div>
+
+        {/* Mobile Navigation Dropdown */}
+        {mobileMenuOpen && (
+          <div className="md:hidden bg-white border-t border-soft-teal shadow-lg relative z-50 animate-in slide-in-from-top-2 duration-200">
+            <div className="container mx-auto px-4 py-4">
+              <nav className="space-y-4">
+                <Link 
+                  href="/" 
+                  className={`block text-brown hover:text-bronze transition-colors font-medium py-2 border-b border-gray-100 ${location === '/' ? 'text-bronze' : ''}`}
+                  onClick={() => setMobileMenuOpen(false)}
+                >
+                  <i className="fas fa-home mr-3 w-5"></i>
+                  {t.home}
+                </Link>
+                <Link 
+                  href="/gallery" 
+                  className={`block text-brown hover:text-bronze transition-colors font-medium py-2 border-b border-gray-100 ${location === '/gallery' ? 'text-bronze' : ''}`}
+                  onClick={() => setMobileMenuOpen(false)}
+                >
+                  <i className="fas fa-images mr-3 w-5"></i>
+                  Gallery
+                </Link>
+                <button 
+                  onClick={() => scrollToSection('products')}
+                  className="block w-full text-left text-brown hover:text-bronze transition-colors font-medium py-2 border-b border-gray-100"
+                >
+                  <i className="fas fa-gem mr-3 w-5"></i>
+                  {t.products}
+                </button>
+                <button 
+                  onClick={() => scrollToSection('categories')}
+                  className="block w-full text-left text-brown hover:text-bronze transition-colors font-medium py-2 border-b border-gray-100"
+                >
+                  <i className="fas fa-th-large mr-3 w-5"></i>
+                  {t.categories}
+                </button>
+                <button 
+                  onClick={() => scrollToSection('footer')}
+                  className="block w-full text-left text-brown hover:text-bronze transition-colors font-medium py-2 border-b border-gray-100"
+                >
+                  <i className="fas fa-envelope mr-3 w-5"></i>
+                  {t.contactUs}
+                </button>
+                
+                {/* Mobile Controls */}
+                <div className="pt-4 space-y-3 border-t border-gray-200">
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm text-brown font-medium">Language & Currency</span>
+                  </div>
+                  <div className="flex space-x-2">
+                    <LanguageSelector variant="header" />
+                    <CurrencySelector />
+                  </div>
+                  <Button
+                    onClick={() => handleMobileNavClick(() => setAdminOpen(true))}
+                    className="w-full bg-gold text-white hover:bg-bronze transition-colors font-medium"
+                  >
+                    <i className="fas fa-cog mr-2"></i>{t.admin}
+                  </Button>
+                </div>
+              </nav>
+            </div>
+          </div>
+        )}
       </header>
+
+      {/* Overlay for mobile menu */}
+      {mobileMenuOpen && (
+        <div 
+          className="fixed inset-0 bg-black bg-opacity-25 z-30 md:hidden animate-in fade-in duration-200"
+          onClick={() => setMobileMenuOpen(false)}
+        ></div>
+      )}
 
       {/* Main Content */}
       <main>{children}</main>
