@@ -21,20 +21,19 @@ import {
  */
 export function PublicGallery() {
   const [searchTerm, setSearchTerm] = useState('');
-  const [categoryFilter, setCategoryFilter] = useState('');
+  const [categoryFilter, setCategoryFilter] = useState('all');
   const [selectedImage, setSelectedImage] = useState<UploadedImage | null>(null);
   const { translate } = useTranslator();
 
-  // Query for public images (featured images only)
+  // Query for public images (all gemstones from database)
   const { data: images = [], isLoading } = useQuery({
-    queryKey: ['/api/uploaded-images', { featured: true, search: searchTerm, category: categoryFilter }],
+    queryKey: ['/api/uploaded-images', { search: searchTerm, category: categoryFilter }],
     queryFn: async () => {
       const params = new URLSearchParams();
-      params.append('featured', 'true');
       if (searchTerm) params.append('search', searchTerm);
-      if (categoryFilter) params.append('category', categoryFilter);
+      if (categoryFilter && categoryFilter !== 'all') params.append('category', categoryFilter);
       
-      const url = `/api/uploaded-images?${params.toString()}`;
+      const url = `/api/uploaded-images${params.toString() ? '?' + params.toString() : ''}`;
       const response = await fetch(url);
       if (!response.ok) throw new Error('Failed to fetch images');
       return response.json();
@@ -64,8 +63,8 @@ export function PublicGallery() {
   };
 
   const categories = [
-    'Healing Stones', 'Birthstones', 'Rare Specimens', 'Raw Crystals',
-    'Tumbled Stones', 'Jewelry', 'Decorative', 'Collection Pieces'
+    'gemstone', 'crystal', 'healing', 'birthstone', 'rare', 'raw', 
+    'tumbled', 'jewelry', 'decorative', 'collection'
   ];
 
   return (
@@ -76,7 +75,7 @@ export function PublicGallery() {
             {translate('Gemstone Gallery', 'navigation')}
           </h2>
           <p className="text-lg text-brown opacity-80 max-w-2xl mx-auto">
-            {translate('Explore our curated collection of exceptional gemstones and crystals, each carefully selected for its unique beauty and metaphysical properties.')}
+            {translate('Explore our curated collection of exceptional gemstones and crystals from our database, each carefully selected for its unique beauty and metaphysical properties.')}
           </p>
         </div>
 
@@ -100,7 +99,7 @@ export function PublicGallery() {
                 <SelectValue placeholder={translate('All Categories', 'product')} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="">{translate('All Categories', 'product')}</SelectItem>
+                <SelectItem value="all">{translate('All Categories', 'product')}</SelectItem>
                 {categories.map(category => (
                   <SelectItem key={category} value={category}>
                     {translate(category, 'product')}
@@ -126,6 +125,19 @@ export function PublicGallery() {
           </div>
         )}
 
+        {/* Gallery Stats */}
+        {!isLoading && images.length > 0 && (
+          <div className="text-center mb-8">
+            <div className="flex flex-wrap justify-center gap-4 text-sm text-brown/70">
+              <span>{images.length} {translate('gemstones available', 'product')}</span>
+              <span>•</span>
+              <span>{images.filter((img: UploadedImage) => img.featured).length} {translate('featured', 'product')}</span>
+              <span>•</span>
+              <span>{images.filter((img: UploadedImage) => img.stock).length} {translate('in stock', 'product')}</span>
+            </div>
+          </div>
+        )}
+
         {/* Images Grid */}
         {!isLoading && (
           <>
@@ -141,7 +153,7 @@ export function PublicGallery() {
               </div>
             ) : (
               <div className="grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-                {images.map((image) => (
+                {images.map((image: UploadedImage) => (
                   <GalleryCard 
                     key={image.id}
                     image={image}
@@ -192,12 +204,14 @@ function GalleryCard({
           onClick={onClick}
         />
         
-        <div className="absolute top-2 right-2">
-          <Badge className="bg-gold text-white">
-            <Star className="w-3 h-3 mr-1" />
-            {translate('Featured', 'product')}
-          </Badge>
-        </div>
+        {image.featured && (
+          <div className="absolute top-2 right-2">
+            <Badge className="bg-gold text-white">
+              <Star className="w-3 h-3 mr-1" />
+              {translate('Featured', 'product')}
+            </Badge>
+          </div>
+        )}
 
         <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
           <Button
