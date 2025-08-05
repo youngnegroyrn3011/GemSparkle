@@ -156,9 +156,15 @@ export default function Layout({ children }: LayoutProps) {
                       <p className="text-sm opacity-80">Managing Director - Norway</p>
                     </div>
                   </div>
-                  <div className="flex items-center ml-8">
-                    <i className="fas fa-phone w-4 text-gold mr-2"></i>
-                    <span className="opacity-80 text-sm">+47 9282 5134</span>
+                  <div className="ml-8 space-y-1">
+                    <div className="flex items-center">
+                      <i className="fas fa-phone w-4 text-gold mr-2"></i>
+                      <span className="opacity-80 text-sm">+47 9282 5134</span>
+                    </div>
+                    <div className="flex items-center">
+                      <i className="fas fa-envelope w-4 text-gold mr-2"></i>
+                      <span className="opacity-80 text-sm">kjellan@gmx.com</span>
+                    </div>
                   </div>
                 </div>
 
@@ -171,9 +177,15 @@ export default function Layout({ children }: LayoutProps) {
                       <p className="text-sm opacity-80">Managing Director - Sweden</p>
                     </div>
                   </div>
-                  <div className="flex items-center ml-8">
-                    <i className="fas fa-phone w-4 text-gold mr-2"></i>
-                    <span className="opacity-80 text-sm">+46 73 594 04 73</span>
+                  <div className="ml-8 space-y-1">
+                    <div className="flex items-center">
+                      <i className="fas fa-phone w-4 text-gold mr-2"></i>
+                      <span className="opacity-80 text-sm">+46 73 594 04 73</span>
+                    </div>
+                    <div className="flex items-center">
+                      <i className="fas fa-envelope w-4 text-gold mr-2"></i>
+                      <span className="opacity-80 text-sm">gunnar_tangring@hotmail.com</span>
+                    </div>
                   </div>
                 </div>
 
@@ -184,6 +196,12 @@ export default function Layout({ children }: LayoutProps) {
                     <div>
                       <p className="font-medium">Belinda Nyapola</p>
                       <p className="text-sm opacity-80">Managing Director - South Africa</p>
+                    </div>
+                  </div>
+                  <div className="ml-8">
+                    <div className="flex items-center">
+                      <i className="fas fa-envelope w-4 text-gold mr-2"></i>
+                      <span className="opacity-80 text-sm">yvonnshirley@gmail.com</span>
                     </div>
                   </div>
                 </div>
@@ -197,9 +215,15 @@ export default function Layout({ children }: LayoutProps) {
                       <p className="text-sm opacity-80">Managing Director - Kenya</p>
                     </div>
                   </div>
-                  <div className="flex items-center ml-8">
-                    <i className="fas fa-phone w-4 text-gold mr-2"></i>
-                    <span className="opacity-80 text-sm">0742480959</span>
+                  <div className="ml-8 space-y-1">
+                    <div className="flex items-center">
+                      <i className="fas fa-phone w-4 text-gold mr-2"></i>
+                      <span className="opacity-80 text-sm">0742480959</span>
+                    </div>
+                    <div className="flex items-center">
+                      <i className="fas fa-envelope w-4 text-gold mr-2"></i>
+                      <span className="opacity-80 text-sm">nigelyrn6@gmail.com</span>
+                    </div>
                   </div>
                 </div>
 

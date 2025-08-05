@@ -1217,7 +1217,14 @@ export default function Home() {
               <h4 className="font-semibold text-brown mb-2">Managing Director - Norway</h4>
               <p className="text-brown text-sm font-medium mb-1">Kjellan Spinnargr</p>
               <p className="text-brown opacity-70 text-xs mb-2">Expert in rare gemstone authentication</p>
-              <p className="text-brown text-xs">+47 9282 5134</p>
+              <div className="space-y-1">
+                <p className="text-brown text-xs flex items-center">
+                  <i className="fas fa-phone w-3 mr-2"></i>+47 9282 5134
+                </p>
+                <p className="text-brown text-xs flex items-center">
+                  <i className="fas fa-envelope w-3 mr-2"></i>kjellan@gmx.com
+                </p>
+              </div>
             </div>
 
             {/* Sweden Managing Director */}
@@ -1228,7 +1235,14 @@ export default function Home() {
               <h4 className="font-semibold text-brown mb-2">Managing Director - Sweden</h4>
               <p className="text-brown text-sm font-medium mb-1">Gunnar Tångring</p>
               <p className="text-brown opacity-70 text-xs mb-2">Scandinavian gemstone specialist</p>
-              <p className="text-brown text-xs">+46 73 594 04 73</p>
+              <div className="space-y-1">
+                <p className="text-brown text-xs flex items-center">
+                  <i className="fas fa-phone w-3 mr-2"></i>+46 73 594 04 73
+                </p>
+                <p className="text-brown text-xs flex items-center">
+                  <i className="fas fa-envelope w-3 mr-2"></i>gunnar_tangring@hotmail.com
+                </p>
+              </div>
             </div>
 
             {/* South Africa Managing Director */}
@@ -1239,7 +1253,14 @@ export default function Home() {
               <h4 className="font-semibold text-brown mb-2">Managing Director - South Africa</h4>
               <p className="text-brown text-sm font-medium mb-1">Belinda Nyapola</p>
               <p className="text-brown opacity-70 text-xs mb-2">Specialist in healing stones & birthstones</p>
-              <p className="text-brown text-xs">Contact via WhatsApp</p>
+              <div className="space-y-1">
+                <p className="text-brown text-xs flex items-center">
+                  <i className="fab fa-whatsapp w-3 mr-2 text-green-600"></i>WhatsApp Available
+                </p>
+                <p className="text-brown text-xs flex items-center">
+                  <i className="fas fa-envelope w-3 mr-2"></i>yvonnshirley@gmail.com
+                </p>
+              </div>
             </div>
 
             {/* Kenya Managing Director */}
@@ -1250,7 +1271,14 @@ export default function Home() {
               <h4 className="font-semibold text-brown mb-2">Managing Director - Kenya</h4>
               <p className="text-brown text-sm font-medium mb-1">Nigel Odhiambo</p>
               <p className="text-brown opacity-70 text-xs mb-2">East African gemstone expert</p>
-              <p className="text-brown text-xs">0742480959</p>
+              <div className="space-y-1">
+                <p className="text-brown text-xs flex items-center">
+                  <i className="fas fa-phone w-3 mr-2"></i>0742480959
+                </p>
+                <p className="text-brown text-xs flex items-center">
+                  <i className="fas fa-envelope w-3 mr-2"></i>nigelyrn6@gmail.com
+                </p>
+              </div>
             </div>
           </div>
 
