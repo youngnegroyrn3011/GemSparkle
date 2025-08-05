@@ -146,37 +146,69 @@ export default function Layout({ children }: LayoutProps) {
             {/* Contact Information */}
             <div>
               <h5 className="text-lg font-semibold mb-6">{t.contactUs}</h5>
-              <div className="space-y-3">
-                <div className="flex items-center">
-                  <i className="fas fa-user-tie w-5 text-gold mr-3"></i>
-                  <div>
-                    <p className="font-medium">Kjellan Spinnargr</p>
-                    <p className="text-sm opacity-80">Managing Director</p>
+              <div className="space-y-4">
+                {/* Norway Managing Director */}
+                <div className="border-b border-beige border-opacity-20 pb-3">
+                  <div className="flex items-center mb-2">
+                    <i className="fas fa-user-tie w-5 text-gold mr-3"></i>
+                    <div>
+                      <p className="font-medium">Kjellan Spinnargr</p>
+                      <p className="text-sm opacity-80">Managing Director - Norway</p>
+                    </div>
+                  </div>
+                  <div className="flex items-center ml-8">
+                    <i className="fas fa-phone w-4 text-gold mr-2"></i>
+                    <span className="opacity-80 text-sm">+47 9282 5134</span>
                   </div>
                 </div>
-                <div className="flex items-center">
-                  <i className="fas fa-phone w-5 text-gold mr-3"></i>
-                  <span className="opacity-80">+47 9282 5134</span>
-                </div>
-                <div className="flex items-center">
-                  <i className="fas fa-envelope w-5 text-gold mr-3"></i>
-                  <span className="opacity-80">kjellan@gem.com</span>
-                </div>
-                
-                <div className="flex items-center mt-4">
-                  <i className="fas fa-user w-5 text-gold mr-3"></i>
-                  <div>
-                    <p className="font-medium">Belinda Nyapola</p>
-                    <p className="text-sm opacity-80">Assistant Manager</p>
+
+                {/* Sweden Managing Director */}
+                <div className="border-b border-beige border-opacity-20 pb-3">
+                  <div className="flex items-center mb-2">
+                    <i className="fas fa-user-tie w-5 text-gold mr-3"></i>
+                    <div>
+                      <p className="font-medium">Gunnar Tångring</p>
+                      <p className="text-sm opacity-80">Managing Director - Sweden</p>
+                    </div>
+                  </div>
+                  <div className="flex items-center ml-8">
+                    <i className="fas fa-phone w-4 text-gold mr-2"></i>
+                    <span className="opacity-80 text-sm">+46 73 594 04 73</span>
                   </div>
                 </div>
-                <div className="flex items-center">
-                  <i className="fas fa-phone w-5 text-gold mr-3"></i>
-                  <span className="opacity-80">+254727724453</span>
+
+                {/* South Africa Managing Director */}
+                <div className="border-b border-beige border-opacity-20 pb-3">
+                  <div className="flex items-center mb-2">
+                    <i className="fas fa-user-tie w-5 text-gold mr-3"></i>
+                    <div>
+                      <p className="font-medium">Belinda Nyapola</p>
+                      <p className="text-sm opacity-80">Managing Director - South Africa</p>
+                    </div>
+                  </div>
                 </div>
-                <div className="flex items-center">
-                  <i className="fas fa-envelope w-5 text-gold mr-3"></i>
-                  <span className="opacity-80">Yvonneshirly@gmail.com</span>
+
+                {/* Kenya Managing Director */}
+                <div className="border-b border-beige border-opacity-20 pb-3">
+                  <div className="flex items-center mb-2">
+                    <i className="fas fa-user-tie w-5 text-gold mr-3"></i>
+                    <div>
+                      <p className="font-medium">Nigel Odhiambo</p>
+                      <p className="text-sm opacity-80">Managing Director - Kenya</p>
+                    </div>
+                  </div>
+                  <div className="flex items-center ml-8">
+                    <i className="fas fa-phone w-4 text-gold mr-2"></i>
+                    <span className="opacity-80 text-sm">0742480959</span>
+                  </div>
+                </div>
+
+                {/* WhatsApp Contact */}
+                <div className="pt-2">
+                  <div className="flex items-center">
+                    <i className="fab fa-whatsapp w-5 text-green-600 mr-3"></i>
+                    <span className="opacity-80 text-sm">International WhatsApp: +47 9282 5134</span>
+                  </div>
                 </div>
               </div>
             </div>
@@ -188,25 +220,37 @@ export default function Layout({ children }: LayoutProps) {
                 <div>
                   <div className="flex items-center mb-2">
                     <i className="fas fa-map-marker-alt w-5 text-gold mr-3"></i>
-                    <span className="font-medium">Kenya Office</span>
-                  </div>
-                  <p className="text-sm opacity-80 ml-8">Nairobi, Kenya</p>
-                </div>
-                <div>
-                  <div className="flex items-center mb-2">
-                    <i className="fas fa-map-marker-alt w-5 text-gold mr-3"></i>
                     <span className="font-medium">Norway Office</span>
                   </div>
                   <p className="text-sm opacity-80 ml-8">Oslo, Norway</p>
+                  <p className="text-sm opacity-80 ml-8">Director: Kjellan Spinnargr</p>
                 </div>
                 <div>
                   <div className="flex items-center mb-2">
                     <i className="fas fa-map-marker-alt w-5 text-gold mr-3"></i>
-                    <span className="font-medium">South Africa</span>
+                    <span className="font-medium">Sweden Office</span>
+                  </div>
+                  <p className="text-sm opacity-80 ml-8">Stockholm, Sweden</p>
+                  <p className="text-sm opacity-80 ml-8">Director: Gunnar Tångring</p>
+                </div>
+                <div>
+                  <div className="flex items-center mb-2">
+                    <i className="fas fa-map-marker-alt w-5 text-gold mr-3"></i>
+                    <span className="font-medium">South Africa Office</span>
                   </div>
                   <p className="text-sm opacity-80 ml-8">Cape Town, South Africa</p>
+                  <p className="text-sm opacity-80 ml-8">Director: Belinda Nyapola</p>
                 </div>
-                <div className="mt-4">
+                <div>
+                  <div className="flex items-center mb-2">
+                    <i className="fas fa-map-marker-alt w-5 text-gold mr-3"></i>
+                    <span className="font-medium">Kenya Office</span>
+                  </div>
+                  <p className="text-sm opacity-80 ml-8">Nairobi, Kenya</p>
+                  <p className="text-sm opacity-80 ml-8">Director: Nigel Odhiambo</p>
+                </div>
+                
+                <div className="mt-6 pt-4 border-t border-beige border-opacity-20">
                   <p className="text-sm opacity-80">Registration No: 931 025082</p>
                 </div>
               </div>

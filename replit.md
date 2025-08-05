@@ -51,7 +51,8 @@ Preferred communication style: Simple, everyday language.
 - **Payment Flow**: Secure server-side payment processing with client-side PayPal components
 
 ## Customer Support Integration
-- **WhatsApp Integration**: Floating WhatsApp button with direct link to Managing Director
+- **WhatsApp Integration**: Floating WhatsApp button with direct link to international Managing Directors
+- **International Team**: Managing Directors across Norway (Kjellan Spinnargr), Sweden (Gunnar Tångring), South Africa (Belinda Nyapola), and Kenya (Nigel Odhiambo)
 - **Contact Methods**: Multiple contact options including WhatsApp, traditional phone, and in-person consultation
 - **Pre-filled Messages**: Automated message templates for gemstone consultation and support requests
 - **Responsive Design**: WhatsApp button adapts to all screen sizes with hover effects and notifications

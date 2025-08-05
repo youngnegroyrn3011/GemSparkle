@@ -1208,39 +1208,68 @@ export default function Home() {
             </p>
           </div>
 
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8 text-center">
+          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 text-center">
+            {/* Norway Managing Director */}
             <div className="bg-white rounded-lg p-6 shadow-sm border border-soft-teal">
               <div className="mb-4">
                 <i className="fas fa-user-tie text-2xl text-brown"></i>
               </div>
-              <h4 className="font-semibold text-brown mb-2">Managing Director</h4>
+              <h4 className="font-semibold text-brown mb-2">Managing Director - Norway</h4>
               <p className="text-brown text-sm font-medium mb-1">Kjellan Spinnargr</p>
-              <p className="text-brown opacity-70 text-xs">Expert in rare gemstone authentication</p>
+              <p className="text-brown opacity-70 text-xs mb-2">Expert in rare gemstone authentication</p>
+              <p className="text-brown text-xs">+47 9282 5134</p>
             </div>
 
+            {/* Sweden Managing Director */}
             <div className="bg-white rounded-lg p-6 shadow-sm border border-soft-teal">
               <div className="mb-4">
-                <i className="fas fa-user text-2xl text-brown"></i>
+                <i className="fas fa-user-tie text-2xl text-brown"></i>
               </div>
-              <h4 className="font-semibold text-brown mb-2">Assistant Manager</h4>
-              <p className="text-brown text-sm font-medium mb-1">Belinda Nyapola</p>
-              <p className="text-brown opacity-70 text-xs">Specialist in healing stones & birthstones</p>
+              <h4 className="font-semibold text-brown mb-2">Managing Director - Sweden</h4>
+              <p className="text-brown text-sm font-medium mb-1">Gunnar Tångring</p>
+              <p className="text-brown opacity-70 text-xs mb-2">Scandinavian gemstone specialist</p>
+              <p className="text-brown text-xs">+46 73 594 04 73</p>
             </div>
 
-            <div className="bg-white rounded-lg p-6 shadow-sm border border-soft-teal md:col-span-2 lg:col-span-1">
+            {/* South Africa Managing Director */}
+            <div className="bg-white rounded-lg p-6 shadow-sm border border-soft-teal">
               <div className="mb-4">
-                <i className="fab fa-whatsapp text-2xl text-green-600"></i>
+                <i className="fas fa-user-tie text-2xl text-brown"></i>
+              </div>
+              <h4 className="font-semibold text-brown mb-2">Managing Director - South Africa</h4>
+              <p className="text-brown text-sm font-medium mb-1">Belinda Nyapola</p>
+              <p className="text-brown opacity-70 text-xs mb-2">Specialist in healing stones & birthstones</p>
+              <p className="text-brown text-xs">Contact via WhatsApp</p>
+            </div>
+
+            {/* Kenya Managing Director */}
+            <div className="bg-white rounded-lg p-6 shadow-sm border border-soft-teal">
+              <div className="mb-4">
+                <i className="fas fa-user-tie text-2xl text-brown"></i>
+              </div>
+              <h4 className="font-semibold text-brown mb-2">Managing Director - Kenya</h4>
+              <p className="text-brown text-sm font-medium mb-1">Nigel Odhiambo</p>
+              <p className="text-brown opacity-70 text-xs mb-2">East African gemstone expert</p>
+              <p className="text-brown text-xs">0742480959</p>
+            </div>
+          </div>
+
+          {/* WhatsApp Contact Section */}
+          <div className="mt-8 text-center">
+            <div className="bg-white rounded-lg p-6 shadow-sm border border-soft-teal max-w-md mx-auto">
+              <div className="mb-4">
+                <i className="fab fa-whatsapp text-3xl text-green-600"></i>
               </div>
               <h4 className="font-semibold text-brown mb-2">WhatsApp Customer Care</h4>
-              <p className="text-brown text-sm font-medium mb-3">Direct line to our gemstone experts</p>
+              <p className="text-brown text-sm font-medium mb-3">Direct line to our international gemstone experts</p>
               <a 
-                href="https://wa.me/4792825134?text=Hello%20Gem%20Passion!%20I%20need%20assistance%20with%20gemstone%20selection%20and%20would%20like%20to%20speak%20with%20your%20Managing%20Director%20Kjellan%20Spinnargr."
+                href="https://wa.me/4792825134?text=Hello%20Gem%20Passion!%20I%20need%20assistance%20with%20gemstone%20selection%20and%20would%20like%20to%20speak%20with%20your%20international%20gemstone%20experts."
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition-colors duration-300 text-sm font-medium"
+                className="inline-flex items-center bg-green-600 text-white px-6 py-3 rounded-lg hover:bg-green-700 transition-colors duration-300 text-sm font-medium"
               >
                 <i className="fab fa-whatsapp mr-2"></i>
-                Chat with Director
+                Chat with Our Experts
               </a>
             </div>
           </div>
