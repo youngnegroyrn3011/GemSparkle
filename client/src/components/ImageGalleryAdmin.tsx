@@ -417,7 +417,7 @@ export function ImageGalleryAdmin() {
         </div>
       ) : viewMode === 'grid' ? (
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {images.map((image) => (
+          {images.map((image: UploadedImage) => (
             <ImageCard 
               key={image.id}
               image={image}
@@ -431,7 +431,7 @@ export function ImageGalleryAdmin() {
         </div>
       ) : (
         <div className="space-y-2">
-          {images.map((image) => (
+          {images.map((image: UploadedImage) => (
             <ImageListItem 
               key={image.id}
               image={image}
