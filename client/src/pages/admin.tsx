@@ -413,8 +413,14 @@ export default function Admin() {
 
           <Tabs defaultValue="products" className="w-full">
             <TabsList className="grid w-full grid-cols-2 mb-6">
-              <TabsTrigger value="products">Product Management</TabsTrigger>
-              <TabsTrigger value="images">Photo Galleries</TabsTrigger>
+              <TabsTrigger value="products" className="flex items-center gap-2">
+                <Package className="w-4 h-4" />
+                Product Management
+              </TabsTrigger>
+              <TabsTrigger value="gallery" className="flex items-center gap-2">
+                <Image className="w-4 h-4" />
+                Image Gallery
+              </TabsTrigger>
             </TabsList>
 
             <TabsContent value="products">
@@ -584,7 +590,7 @@ export default function Admin() {
           </Card>
             </TabsContent>
 
-            <TabsContent value="images">
+            <TabsContent value="gallery">
               <ImageGalleryAdmin />
             </TabsContent>
           </Tabs>

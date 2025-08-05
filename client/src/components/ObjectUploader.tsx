@@ -64,7 +64,7 @@ export function ObjectUploader({
       restrictions: {
         maxNumberOfFiles,
         maxFileSize,
-        allowedFileTypes: ['image/*'], // Only allow images
+        allowedFileTypes: ['image/*'] // Only allow images for gemstone photos
       },
       autoProceed: false,
     })
@@ -73,30 +73,24 @@ export function ObjectUploader({
         getUploadParameters: onGetUploadParameters,
       })
       .on("complete", (result) => {
-        console.log("Upload complete result:", result);
         onComplete?.(result);
         setShowModal(false);
-      })
-      .on("error", (error) => {
-        console.error("Upload error:", error);
-      })
-      .on("upload-error", (file, error) => {
-        console.error("Upload error for file:", file?.name, error);
       })
   );
 
   return (
     <div>
-      <Button onClick={() => setShowModal(true)} className={buttonClassName}>
+      <div onClick={() => setShowModal(true)} className={buttonClassName}>
         {children}
-      </Button>
+      </div>
 
       <DashboardModal
         uppy={uppy}
         open={showModal}
         onRequestClose={() => setShowModal(false)}
         proudlyDisplayPoweredByUppy={false}
-        note="Images only, up to 10MB each"
+        plugins={['webcam']}
+        note="Images only, up to 50MB"
       />
     </div>
   );

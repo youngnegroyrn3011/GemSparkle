@@ -361,10 +361,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Uploaded Images routes
+  // Uploaded Images routes with enhanced functionality
   app.get("/api/uploaded-images", async (req, res) => {
     try {
-      const images = await storage.getUploadedImages();
+      const { search, category, featured } = req.query;
+      
+      let images;
+      if (search) {
+        images = await storage.searchImages(search as string, category as string);
+      } else if (featured === 'true') {
+        images = await storage.getFeaturedImages();
+      } else {
+        images = await storage.getUploadedImages();
+        if (category) {
+          images = images.filter(img => img.category === category);
+        }
+      }
+      
       res.json(images);
     } catch (error) {
       console.error("Error fetching uploaded images:", error);
@@ -372,11 +385,38 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get single uploaded image with view tracking
+  app.get("/api/uploaded-images/:id", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const { track_view } = req.query;
+      
+      const image = await storage.getUploadedImage(id);
+      if (!image) {
+        return res.status(404).json({ message: "Image not found" });
+      }
+      
+      // Increment view count if requested
+      if (track_view === 'true') {
+        await storage.incrementImageViews(id);
+      }
+      
+      res.json(image);
+    } catch (error) {
+      console.error("Error fetching uploaded image:", error);
+      res.status(500).json({ message: "Failed to fetch uploaded image" });
+    }
+  });
+
   app.post("/api/uploaded-images", async (req, res) => {
     try {
-      const image = await storage.createUploadedImage(req.body);
+      const imageData = insertUploadedImageSchema.parse(req.body);
+      const image = await storage.createUploadedImage(imageData);
       res.status(201).json(image);
     } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid image data", errors: error.errors });
+      }
       console.error("Error creating uploaded image:", error);
       res.status(500).json({ message: "Failed to create uploaded image" });
     }
@@ -384,12 +424,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.put("/api/uploaded-images/:id", async (req, res) => {
     try {
-      const image = await storage.updateUploadedImage(req.params.id, req.body);
+      const updateData = insertUploadedImageSchema.partial().parse(req.body);
+      const image = await storage.updateUploadedImage(req.params.id, updateData);
       if (!image) {
         return res.status(404).json({ message: "Image not found" });
       }
       res.json(image);
     } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid image data", errors: error.errors });
+      }
       console.error("Error updating uploaded image:", error);
       res.status(500).json({ message: "Failed to update uploaded image" });
     }
@@ -418,6 +462,36 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error converting image to product:", error);
       res.status(500).json({ message: "Failed to convert image to product" });
+    }
+  });
+
+  // Batch operations for uploaded images
+  app.patch("/api/uploaded-images/batch", async (req, res) => {
+    try {
+      const { ids, updates } = req.body;
+      if (!Array.isArray(ids) || !updates) {
+        return res.status(400).json({ message: "Invalid batch update data" });
+      }
+
+      const results = await Promise.all(
+        ids.map(async (id: string) => {
+          try {
+            return await storage.updateUploadedImage(id, updates);
+          } catch (error) {
+            console.error(`Error updating image ${id}:`, error);
+            return null;
+          }
+        })
+      );
+
+      const successful = results.filter(result => result !== null);
+      res.json({ 
+        message: `Updated ${successful.length} of ${ids.length} images`,
+        updated: successful 
+      });
+    } catch (error) {
+      console.error("Error in batch update:", error);
+      res.status(500).json({ message: "Failed to update images" });
     }
   });
 

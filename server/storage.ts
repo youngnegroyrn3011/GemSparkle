@@ -47,10 +47,14 @@ export interface IStorage {
   
   // Uploaded Images
   getUploadedImages(): Promise<UploadedImage[]>;
+  getUploadedImage(id: string): Promise<UploadedImage | undefined>;
   createUploadedImage(image: InsertUploadedImage): Promise<UploadedImage>;
   updateUploadedImage(id: string, updates: Partial<InsertUploadedImage>): Promise<UploadedImage | undefined>;
   deleteUploadedImage(id: string): Promise<boolean>;
   convertToProduct(imageId: string): Promise<Product | undefined>;
+  getFeaturedImages(): Promise<UploadedImage[]>;
+  incrementImageViews(id: string): Promise<void>;
+  searchImages(query: string, category?: string): Promise<UploadedImage[]>;
 }
 
 export class MemStorage implements IStorage {
@@ -302,7 +306,18 @@ export class MemStorage implements IStorage {
       stock: imageData.stock || true,
       category: imageData.category || null,
       isProduct: imageData.isProduct || false,
+      tags: imageData.tags || null,
+      weight: imageData.weight || null,
+      dimensions: imageData.dimensions || null,
+      origin: imageData.origin || null,
+      treatment: imageData.treatment || null,
+      certification: imageData.certification || null,
+      metaphysicalProperties: imageData.metaphysicalProperties || null,
+      hardness: imageData.hardness || null,
+      featured: imageData.featured || false,
+      views: 0,
       createdAt: new Date(),
+      updatedAt: new Date(),
     };
     this.uploadedImages.set(id, image);
     return image;
@@ -312,7 +327,11 @@ export class MemStorage implements IStorage {
     const image = this.uploadedImages.get(id);
     if (!image) return undefined;
     
-    const updatedImage: UploadedImage = { ...image, ...updates };
+    const updatedImage: UploadedImage = { 
+      ...image, 
+      ...updates,
+      updatedAt: new Date()
+    };
     this.uploadedImages.set(id, updatedImage);
     return updatedImage;
   }
@@ -341,10 +360,52 @@ export class MemStorage implements IStorage {
     this.products.set(productId, product);
     
     // Mark the uploaded image as converted
-    const updatedImage: UploadedImage = { ...image, isProduct: true };
+    const updatedImage: UploadedImage = { 
+      ...image, 
+      isProduct: true,
+      updatedAt: new Date()
+    };
     this.uploadedImages.set(imageId, updatedImage);
     
     return product;
+  }
+
+  async getUploadedImage(id: string): Promise<UploadedImage | undefined> {
+    return this.uploadedImages.get(id);
+  }
+
+  async getFeaturedImages(): Promise<UploadedImage[]> {
+    return Array.from(this.uploadedImages.values())
+      .filter(image => image.featured)
+      .sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime());
+  }
+
+  async incrementImageViews(id: string): Promise<void> {
+    const image = this.uploadedImages.get(id);
+    if (image) {
+      const updatedImage = { 
+        ...image, 
+        views: (image.views || 0) + 1,
+        updatedAt: new Date()
+      };
+      this.uploadedImages.set(id, updatedImage);
+    }
+  }
+
+  async searchImages(query: string, category?: string): Promise<UploadedImage[]> {
+    const allImages = Array.from(this.uploadedImages.values());
+    const searchTerm = query.toLowerCase();
+    
+    return allImages.filter(image => {
+      const matchesQuery = image.name.toLowerCase().includes(searchTerm) ||
+                          (image.description && image.description.toLowerCase().includes(searchTerm)) ||
+                          (image.tags && image.tags.toLowerCase().includes(searchTerm)) ||
+                          (image.origin && image.origin.toLowerCase().includes(searchTerm));
+      
+      const matchesCategory = !category || image.category === category;
+      
+      return matchesQuery && matchesCategory;
+    }).sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime());
   }
 }
 

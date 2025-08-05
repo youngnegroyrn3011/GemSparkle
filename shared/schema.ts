@@ -57,7 +57,18 @@ export const uploadedImages = pgTable("uploaded_images", {
   stock: boolean("stock").notNull().default(true),
   category: text("category").default("gemstone"),
   isProduct: boolean("is_product").notNull().default(false), // If converted to main product
+  tags: text("tags"), // JSON array of tags for better categorization
+  weight: text("weight"), // Gemstone weight (e.g., "2.5 carats")
+  dimensions: text("dimensions"), // Physical dimensions
+  origin: text("origin"), // Source location
+  treatment: text("treatment"), // Any treatments applied
+  certification: text("certification"), // Certification details
+  metaphysicalProperties: text("metaphysical_properties"), // Healing/spiritual properties
+  hardness: text("hardness"), // Mohs hardness scale
+  featured: boolean("featured").notNull().default(false), // Featured in gallery
+  views: integer("views").notNull().default(0), // Track popularity
   createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
 });
 
 export const insertProductSchema = createInsertSchema(products).omit({
@@ -88,6 +99,7 @@ export const insertProductImageSchema = createInsertSchema(productImages).omit({
 export const insertUploadedImageSchema = createInsertSchema(uploadedImages).omit({
   id: true,
   createdAt: true,
+  updatedAt: true,
 });
 
 export type UploadedImage = typeof uploadedImages.$inferSelect;
