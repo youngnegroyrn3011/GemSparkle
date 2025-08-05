@@ -411,7 +411,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/uploaded-images", async (req, res) => {
     try {
       const imageData = insertUploadedImageSchema.parse(req.body);
-      const image = await storage.createUploadedImage(imageData);
+      
+      // Convert Google Cloud Storage URL to local object path
+      const objectStorageService = new ObjectStorageService();
+      const normalizedPath = objectStorageService.normalizeObjectEntityPath(imageData.imageUrl);
+      
+      const image = await storage.createUploadedImage({
+        ...imageData,
+        imageUrl: normalizedPath
+      });
       res.status(201).json(image);
     } catch (error) {
       if (error instanceof z.ZodError) {
