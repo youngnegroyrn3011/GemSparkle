@@ -126,6 +126,81 @@ export class MemStorage implements IStorage {
       createdAt: new Date(),
     };
     this.admins.set(defaultAdmin.id, defaultAdmin);
+
+    // Initialize sample uploaded images for gallery management
+    const sampleUploadedImages: UploadedImage[] = [
+      {
+        id: "upload-agate-001",
+        imageUrl: "/attached_assets/Agate_1754296426306.png",
+        name: "Premium Agate Specimen",
+        description: "Beautiful banded agate with natural earth tones and translucent layers",
+        price: 3500, // $35.00 in cents
+        stock: true,
+        category: "Healing Stones",
+        isProduct: false,
+        tags: "agate,banded,earth-tones,translucent",
+        weight: "245g",
+        dimensions: "8.5cm x 6.2cm x 3.1cm",
+        origin: "Brazil",
+        treatment: "Natural - No treatments",
+        certification: null,
+        metaphysicalProperties: "Grounding and stability, emotional healing",
+        hardness: "6.5-7 Mohs",
+        featured: true,
+        views: 127,
+        createdAt: new Date('2024-08-01T10:30:00'),
+        updatedAt: new Date('2024-08-01T10:30:00'),
+      },
+      {
+        id: "upload-amber-001",
+        imageUrl: "/attached_assets/Amber Red_1754296426307.png",
+        name: "Baltic Amber Red",
+        description: "Rare red Baltic amber with natural inclusions and exceptional clarity",
+        price: 7500, // $75.00 in cents
+        stock: true,
+        category: "Rare Specimens",
+        isProduct: false,
+        tags: "amber,baltic,red,inclusions,fossil",
+        weight: "12.3g",
+        dimensions: "3.2cm x 2.1cm x 1.8cm",
+        origin: "Baltic Sea Region",
+        treatment: "Natural - No treatments",
+        certification: "Gemological Institute certified",
+        metaphysicalProperties: "Life force energy, healing, protection",
+        hardness: "2-2.5 Mohs",
+        featured: false,
+        views: 89,
+        createdAt: new Date('2024-07-28T14:15:00'),
+        updatedAt: new Date('2024-07-28T14:15:00'),
+      },
+      {
+        id: "upload-aquamarine-001",
+        imageUrl: "/attached_assets/Aquamarine_1754296426308.png",
+        name: "Aquamarine Crystal",
+        description: "Clear blue aquamarine crystal with excellent transparency and natural hexagonal form",
+        price: 4800, // $48.00 in cents
+        stock: false,
+        category: "Birthstones",
+        isProduct: true,
+        tags: "aquamarine,blue,crystal,march-birthstone",
+        weight: "186g",
+        dimensions: "7.1cm x 4.5cm x 4.2cm",
+        origin: "Madagascar",
+        treatment: "Natural - No treatments",
+        certification: null,
+        metaphysicalProperties: "Communication, courage, clarity",
+        hardness: "7.5-8 Mohs",
+        featured: true,
+        views: 203,
+        createdAt: new Date('2024-07-25T09:45:00'),
+        updatedAt: new Date('2024-08-02T16:20:00'),
+      }
+    ];
+
+    // Add sample uploaded images to storage
+    sampleUploadedImages.forEach(image => {
+      this.uploadedImages.set(image.id, image);
+    });
   }
 
   // Products

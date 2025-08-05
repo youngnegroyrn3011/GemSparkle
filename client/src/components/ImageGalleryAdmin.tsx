@@ -268,7 +268,7 @@ export function ImageGalleryAdmin() {
               <div>
                 <p className="text-sm text-gray-600">Featured</p>
                 <p className="text-2xl font-bold">
-                  {images.filter(img => img.featured).length}
+                  {images.filter((img: UploadedImage) => img.featured).length}
                 </p>
               </div>
             </div>
@@ -282,7 +282,7 @@ export function ImageGalleryAdmin() {
               <div>
                 <p className="text-sm text-gray-600">Products</p>
                 <p className="text-2xl font-bold">
-                  {images.filter(img => img.isProduct).length}
+                  {images.filter((img: UploadedImage) => img.isProduct).length}
                 </p>
               </div>
             </div>
@@ -296,7 +296,7 @@ export function ImageGalleryAdmin() {
               <div>
                 <p className="text-sm text-gray-600">Total Views</p>
                 <p className="text-2xl font-bold">
-                  {images.reduce((sum, img) => sum + (img.views || 0), 0)}
+                  {images.reduce((sum: number, img: UploadedImage) => sum + (img.views || 0), 0)}
                 </p>
               </div>
             </div>
