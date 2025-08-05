@@ -18,6 +18,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ImageGalleryAdmin } from "../components/ImageGalleryAdmin";
+import { Package, ImageIcon } from "lucide-react";
 
 export default function Admin() {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
@@ -418,7 +419,7 @@ export default function Admin() {
                 Product Management
               </TabsTrigger>
               <TabsTrigger value="gallery" className="flex items-center gap-2">
-                <Image className="w-4 h-4" />
+                <ImageIcon className="w-4 h-4" />
                 Image Gallery
               </TabsTrigger>
             </TabsList>
