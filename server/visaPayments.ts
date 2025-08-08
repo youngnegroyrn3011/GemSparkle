@@ -1,16 +1,13 @@
-import axios from 'axios';
-import crypto from 'crypto-js';
+import Stripe from 'stripe';
 
-// Visa Checkout API Configuration
-const VISA_CHECKOUT_CONFIG = {
-  baseURL: process.env.NODE_ENV === 'production' 
-    ? 'https://secure.checkout.visa.com/checkout'
-    : 'https://sandbox.secure.checkout.visa.com/checkout',
-  apiKey: process.env.VISA_API_KEY,
-  userId: process.env.VISA_USER_ID,
-  password: process.env.VISA_PASSWORD,
-  sharedSecret: process.env.VISA_SHARED_SECRET,
-};
+// Stripe Configuration for Visa/Credit Card payments
+if (!process.env.STRIPE_SECRET_KEY) {
+  throw new Error('Missing required Stripe secret: STRIPE_SECRET_KEY');
+}
+
+const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
+  apiVersion: "2025-07-30.basil",
+});
 
 interface VisaPaymentRequest {
   amount: number; // Amount in cents
@@ -22,164 +19,110 @@ interface VisaPaymentRequest {
 
 interface VisaPaymentResponse {
   success: boolean;
-  transactionId?: string;
+  clientSecret?: string;
+  paymentIntentId?: string;
   status: string;
   message: string;
-  authorizationCode?: string;
   error?: string;
 }
 
 export class VisaPaymentService {
-  private generateApiKey(): string {
-    if (!VISA_CHECKOUT_CONFIG.userId || !VISA_CHECKOUT_CONFIG.password) {
-      throw new Error('Visa credentials not configured');
-    }
-    
-    const credentials = `${VISA_CHECKOUT_CONFIG.userId}:${VISA_CHECKOUT_CONFIG.password}`;
-    return Buffer.from(credentials).toString('base64');
-  }
-
-  private generateSignature(payload: string, timestamp: string): string {
-    if (!VISA_CHECKOUT_CONFIG.sharedSecret) {
-      throw new Error('Visa shared secret not configured');
-    }
-    
-    const stringToSign = `POST\n${timestamp}\n${payload}`;
-    return crypto.HmacSHA256(stringToSign, VISA_CHECKOUT_CONFIG.sharedSecret).toString(crypto.enc.Base64);
-  }
-
-  async createPaymentSession(paymentData: VisaPaymentRequest): Promise<any> {
+  async createPaymentSession(paymentData: VisaPaymentRequest): Promise<VisaPaymentResponse> {
     try {
-      const timestamp = new Date().toISOString();
-      const payload = JSON.stringify({
-        amount: (paymentData.amount / 100).toFixed(2),
-        currency: paymentData.currency.toUpperCase(),
-        orderId: paymentData.orderId,
-        customerEmail: paymentData.customerEmail,
-        description: paymentData.description || 'Gem Passion Purchase',
-        returnUrl: `${process.env.BASE_URL || 'http://localhost:5000'}/visa/return`,
-        cancelUrl: `${process.env.BASE_URL || 'http://localhost:5000'}/visa/cancel`,
-      });
-
-      const signature = this.generateSignature(payload, timestamp);
-
-      const response = await axios.post(`${VISA_CHECKOUT_CONFIG.baseURL}/v1/sessions`, payload, {
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Basic ${this.generateApiKey()}`,
-          'X-Visa-Timestamp': timestamp,
-          'X-Visa-Signature': signature,
+      // Create Stripe Payment Intent for Visa/Credit Card payments
+      const paymentIntent = await stripe.paymentIntents.create({
+        amount: paymentData.amount, // Amount in cents
+        currency: paymentData.currency.toLowerCase(),
+        metadata: {
+          orderId: paymentData.orderId,
+          customerEmail: paymentData.customerEmail,
+        },
+        description: paymentData.description || 'Gem Passion - Gemstone Purchase',
+        automatic_payment_methods: {
+          enabled: true,
         },
       });
 
       return {
         success: true,
-        sessionId: response.data.sessionId,
-        checkoutUrl: response.data.checkoutUrl,
+        clientSecret: paymentIntent.client_secret || undefined,
+        paymentIntentId: paymentIntent.id,
+        status: 'pending',
+        message: 'Payment session created successfully',
       };
     } catch (error: any) {
-      console.error('Visa payment session creation failed:', error.response?.data || error.message);
+      console.error('Visa payment session creation failed:', error.message);
       return {
         success: false,
-        error: error.response?.data?.message || 'Failed to create Visa payment session',
-      };
-    }
-  }
-
-  async processPayment(sessionId: string, paymentToken: string): Promise<VisaPaymentResponse> {
-    try {
-      const timestamp = new Date().toISOString();
-      const payload = JSON.stringify({
-        sessionId,
-        paymentToken,
-      });
-
-      const signature = this.generateSignature(payload, timestamp);
-
-      const response = await axios.post(`${VISA_CHECKOUT_CONFIG.baseURL}/v1/payments`, payload, {
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Basic ${this.generateApiKey()}`,
-          'X-Visa-Timestamp': timestamp,
-          'X-Visa-Signature': signature,
-        },
-      });
-
-      const result = response.data;
-      
-      return {
-        success: result.status === 'APPROVED',
-        transactionId: result.transactionId,
-        status: result.status,
-        message: result.message || 'Payment processed',
-        authorizationCode: result.authorizationCode,
-      };
-    } catch (error: any) {
-      console.error('Visa payment processing failed:', error.response?.data || error.message);
-      return {
-        success: false,
-        status: 'FAILED',
-        message: error.response?.data?.message || 'Payment processing failed',
+        status: 'failed',
+        message: 'Failed to create payment session',
         error: error.message,
       };
     }
   }
 
-  async refundPayment(transactionId: string, amount?: number): Promise<VisaPaymentResponse> {
+  async confirmPayment(paymentIntentId: string): Promise<VisaPaymentResponse> {
     try {
-      const timestamp = new Date().toISOString();
-      const payload = JSON.stringify({
-        transactionId,
-        ...(amount && { amount: (amount / 100).toFixed(2) }),
-      });
-
-      const signature = this.generateSignature(payload, timestamp);
-
-      const response = await axios.post(`${VISA_CHECKOUT_CONFIG.baseURL}/v1/refunds`, payload, {
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Basic ${this.generateApiKey()}`,
-          'X-Visa-Timestamp': timestamp,
-          'X-Visa-Signature': signature,
-        },
-      });
-
-      const result = response.data;
+      const paymentIntent = await stripe.paymentIntents.retrieve(paymentIntentId);
       
       return {
-        success: result.status === 'APPROVED',
-        transactionId: result.refundId,
-        status: result.status,
-        message: result.message || 'Refund processed',
+        success: paymentIntent.status === 'succeeded',
+        paymentIntentId: paymentIntent.id,
+        status: paymentIntent.status,
+        message: paymentIntent.status === 'succeeded' ? 'Payment confirmed successfully' : 'Payment confirmation pending',
       };
     } catch (error: any) {
-      console.error('Visa refund failed:', error.response?.data || error.message);
+      console.error('Visa payment confirmation failed:', error.message);
       return {
         success: false,
-        status: 'FAILED',
-        message: error.response?.data?.message || 'Refund processing failed',
+        status: 'failed',
+        message: 'Failed to confirm payment',
         error: error.message,
       };
     }
   }
 
-  async getTransactionStatus(transactionId: string): Promise<any> {
+  async refundPayment(paymentIntentId: string, amount?: number): Promise<VisaPaymentResponse> {
     try {
-      const response = await axios.get(`${VISA_CHECKOUT_CONFIG.baseURL}/v1/transactions/${transactionId}`, {
-        headers: {
-          'Authorization': `Basic ${this.generateApiKey()}`,
-        },
+      const refund = await stripe.refunds.create({
+        payment_intent: paymentIntentId,
+        ...(amount && { amount }),
       });
+      
+      return {
+        success: refund.status === 'succeeded',
+        paymentIntentId: (refund.payment_intent as string) || '',
+        status: refund.status,
+        message: 'Refund processed successfully',
+      };
+    } catch (error: any) {
+      console.error('Visa refund failed:', error.message);
+      return {
+        success: false,
+        status: 'failed',
+        message: 'Failed to process refund',
+        error: error.message,
+      };
+    }
+  }
 
+  async getPaymentStatus(paymentIntentId: string): Promise<VisaPaymentResponse> {
+    try {
+      const paymentIntent = await stripe.paymentIntents.retrieve(paymentIntentId);
+      
       return {
         success: true,
-        transaction: response.data,
+        paymentIntentId: paymentIntent.id,
+        status: paymentIntent.status,
+        message: `Payment status: ${paymentIntent.status}`,
       };
     } catch (error: any) {
-      console.error('Visa transaction status check failed:', error.response?.data || error.message);
+      console.error('Failed to get payment status:', error.message);
       return {
         success: false,
-        error: error.response?.data?.message || 'Failed to get transaction status',
+        status: 'failed',
+        message: 'Failed to retrieve payment status',
+        error: error.message,
       };
     }
   }

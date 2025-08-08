@@ -53,7 +53,7 @@ export class MpesaPaymentService {
     }
   }
 
-  private generatePassword(): string {
+  private generatePassword(): { password: string; timestamp: string } {
     if (!MPESA_CONFIG.businessShortCode || !MPESA_CONFIG.passkey) {
       throw new Error('M-Pesa shortcode or passkey not configured');
     }
@@ -61,7 +61,7 @@ export class MpesaPaymentService {
     const timestamp = new Date().toISOString().replace(/[^0-9]/g, '').slice(0, 14);
     const password = Buffer.from(`${MPESA_CONFIG.businessShortCode}${MPESA_CONFIG.passkey}${timestamp}`).toString('base64');
     
-    return password;
+    return { password, timestamp };
   }
 
   private formatPhoneNumber(phone: string): string {
@@ -83,8 +83,7 @@ export class MpesaPaymentService {
   async initiateSTKPush(paymentData: MpesaPaymentRequest): Promise<MpesaPaymentResponse> {
     try {
       const accessToken = await this.getAccessToken();
-      const timestamp = new Date().toISOString().replace(/[^0-9]/g, '').slice(0, 14);
-      const password = this.generatePassword();
+      const { password, timestamp } = this.generatePassword();
       const formattedPhone = this.formatPhoneNumber(paymentData.phoneNumber);
 
       const requestPayload = {

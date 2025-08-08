@@ -148,41 +148,30 @@ export default function CheckoutModal({ open, onOpenChange }: CheckoutModalProps
           message: 'Redirecting to Visa Checkout...' 
         });
         
-        // In a real implementation, you would redirect to Visa Checkout
-        // For now, we'll simulate a successful payment
-        setTimeout(async () => {
-          try {
-            const paymentResponse = await apiRequest('POST', '/api/visa/process-payment', {
-              sessionId: sessionData.sessionId,
-              paymentToken: 'simulated_token_123',
-              orderId: orderId,
-            });
-
-            const paymentData = await paymentResponse.json();
-
-            if (paymentData.success) {
-              setPaymentStatus({
-                status: 'success',
-                message: 'Payment successful!',
-                transactionId: paymentData.transactionId,
-              });
-              
-              clearCart();
-              
-              toast({
-                title: "Payment Successful",
-                description: "Your order has been processed successfully",
-              });
-            } else {
-              throw new Error(paymentData.error);
-            }
-          } catch (error: any) {
-            setPaymentStatus({
-              status: 'error',
-              message: error.message || 'Payment failed',
-            });
+        // Use Stripe Checkout with the client secret
+        if (sessionData.clientSecret) {
+          const { loadStripe } = await import('@stripe/stripe-js');
+          const stripe = await loadStripe(import.meta.env.VITE_STRIPE_PUBLIC_KEY);
+          
+          if (!stripe) {
+            throw new Error('Failed to load Stripe');
           }
-        }, 2000);
+
+          // For now, show success message - in a real app, integrate Stripe Elements
+          setPaymentStatus({
+            status: 'completed',
+            message: 'Visa payment session created! Please complete payment in production.',
+          });
+          
+          clearCart();
+          
+          toast({
+            title: "Payment Session Created",
+            description: "Visa payment is ready for processing",
+          });
+        } else {
+          throw new Error('No client secret received');
+        }
       } else {
         throw new Error(sessionData.error);
       }

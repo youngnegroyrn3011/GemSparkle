@@ -44,8 +44,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (result.success) {
         res.json({
           success: true,
-          sessionId: result.sessionId,
-          checkoutUrl: result.checkoutUrl,
+          clientSecret: result.clientSecret,
+          paymentIntentId: result.paymentIntentId,
         });
       } else {
         res.status(400).json({
@@ -69,15 +69,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
 
-      const result = await visaPaymentService.processPayment(sessionId, paymentToken);
+      const result = await visaPaymentService.confirmPayment(sessionId);
 
-      if (result.success && result.transactionId) {
+      if (result.success && result.paymentIntentId) {
         // Update order with Visa transaction details
-        await storage.updateOrderStatus(orderId, 'completed', undefined, result.transactionId);
+        await storage.updateOrderStatus(orderId, 'completed', undefined, result.paymentIntentId);
         
         res.json({
           success: true,
-          transactionId: result.transactionId,
+          paymentIntentId: result.paymentIntentId,
           status: result.status,
           message: result.message,
         });
