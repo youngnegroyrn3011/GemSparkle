@@ -25,11 +25,16 @@ export const cartItems = pgTable("cart_items", {
 export const orders = pgTable("orders", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   paypalOrderId: text("paypal_order_id"),
+  visaTransactionId: text("visa_transaction_id"),
+  mpesaTransactionId: text("mpesa_transaction_id"),
+  paymentMethod: text("payment_method").notNull().default("paypal"), // 'paypal', 'visa', 'mpesa'
   totalAmount: integer("total_amount").notNull(),
-  status: text("status").notNull().default("pending"),
+  status: text("status").notNull().default("pending"), // 'pending', 'completed', 'failed', 'cancelled'
   customerEmail: text("customer_email"),
+  customerPhone: text("customer_phone"), // Required for M-Pesa
   items: text("items").notNull(), // JSON string of order items
   createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
 });
 
 export const admins = pgTable("admins", {

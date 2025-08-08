@@ -40,7 +40,7 @@ export interface IStorage {
   // Orders
   createOrder(order: InsertOrder): Promise<Order>;
   getOrder(id: string): Promise<Order | undefined>;
-  updateOrderStatus(id: string, status: string, paypalOrderId?: string): Promise<Order | undefined>;
+  updateOrderStatus(id: string, status: string, paypalOrderId?: string, visaTransactionId?: string, mpesaTransactionId?: string): Promise<Order | undefined>;
   
   // Admin
   getAdminByUsername(username: string): Promise<Admin | undefined>;
@@ -277,9 +277,15 @@ export class DatabaseStorage implements IStorage {
     return order;
   }
 
-  async updateOrderStatus(id: string, status: string, paypalOrderId?: string): Promise<Order | undefined> {
+  async updateOrderStatus(id: string, status: string, paypalOrderId?: string, visaTransactionId?: string, mpesaTransactionId?: string): Promise<Order | undefined> {
+    const updateData: any = { status, updatedAt: new Date() };
+    
+    if (paypalOrderId) updateData.paypalOrderId = paypalOrderId;
+    if (visaTransactionId) updateData.visaTransactionId = visaTransactionId;
+    if (mpesaTransactionId) updateData.mpesaTransactionId = mpesaTransactionId;
+
     const [order] = await db.update(orders)
-      .set({ status, ...(paypalOrderId && { paypalOrderId }) })
+      .set(updateData)
       .where(eq(orders.id, id))
       .returning();
     return order;

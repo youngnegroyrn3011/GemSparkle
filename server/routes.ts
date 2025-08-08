@@ -2,23 +2,195 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 // import { createPaypalOrder, capturePaypalOrder, loadPaypalDefault } from "./paypal";
+import { visaPaymentService } from "./visaPayments";
+import { mpesaPaymentService } from "./mpesaPayments";
 import { insertProductSchema, insertCartItemSchema, insertOrderSchema, insertProductImageSchema, insertUploadedImageSchema } from "@shared/schema";
 import { z } from "zod";
 import { ObjectStorageService, ObjectNotFoundError } from "./objectStorage";
 
 export async function registerRoutes(app: Express): Promise<Server> {
-  // PayPal routes - TEMPORARILY DISABLED
-  // app.get("/paypal/setup", async (req, res) => {
-  //   await loadPaypalDefault(req, res);
-  // });
+  // PayPal routes - DISABLED FOR NOW
+  app.get("/api/paypal/setup", async (req, res) => {
+    res.status(503).json({ error: "PayPal temporarily unavailable" });
+  });
 
-  // app.post("/paypal/order", async (req, res) => {
-  //   await createPaypalOrder(req, res);
-  // });
+  app.post("/api/paypal/order", async (req, res) => {
+    res.status(503).json({ error: "PayPal temporarily unavailable" });
+  });
 
-  // app.post("/paypal/order/:orderID/capture", async (req, res) => {
-  //   await capturePaypalOrder(req, res);
-  // });
+  app.post("/api/paypal/order/:orderID/capture", async (req, res) => {
+    res.status(503).json({ error: "PayPal temporarily unavailable" });
+  });
+
+  // Visa payment routes
+  app.post("/api/visa/create-session", async (req, res) => {
+    try {
+      const { amount, currency, orderId, customerEmail, description } = req.body;
+      
+      if (!amount || !currency || !orderId || !customerEmail) {
+        return res.status(400).json({ 
+          error: "Missing required fields: amount, currency, orderId, customerEmail" 
+        });
+      }
+
+      const result = await visaPaymentService.createPaymentSession({
+        amount: Math.round(amount),
+        currency,
+        orderId,
+        customerEmail,
+        description,
+      });
+
+      if (result.success) {
+        res.json({
+          success: true,
+          sessionId: result.sessionId,
+          checkoutUrl: result.checkoutUrl,
+        });
+      } else {
+        res.status(400).json({
+          success: false,
+          error: result.error,
+        });
+      }
+    } catch (error: any) {
+      console.error("Visa session creation error:", error);
+      res.status(500).json({ error: "Failed to create Visa payment session" });
+    }
+  });
+
+  app.post("/api/visa/process-payment", async (req, res) => {
+    try {
+      const { sessionId, paymentToken, orderId } = req.body;
+      
+      if (!sessionId || !paymentToken || !orderId) {
+        return res.status(400).json({ 
+          error: "Missing required fields: sessionId, paymentToken, orderId" 
+        });
+      }
+
+      const result = await visaPaymentService.processPayment(sessionId, paymentToken);
+
+      if (result.success && result.transactionId) {
+        // Update order with Visa transaction details
+        await storage.updateOrderStatus(orderId, 'completed', undefined, result.transactionId);
+        
+        res.json({
+          success: true,
+          transactionId: result.transactionId,
+          status: result.status,
+          message: result.message,
+        });
+      } else {
+        await storage.updateOrderStatus(orderId, 'failed');
+        res.status(400).json({
+          success: false,
+          error: result.message || result.error,
+        });
+      }
+    } catch (error: any) {
+      console.error("Visa payment processing error:", error);
+      res.status(500).json({ error: "Failed to process Visa payment" });
+    }
+  });
+
+  app.get("/visa/return", async (req, res) => {
+    // Handle Visa return URL
+    const { sessionId, status } = req.query;
+    res.redirect(`/?payment=visa&status=${status}&session=${sessionId}`);
+  });
+
+  app.get("/visa/cancel", async (req, res) => {
+    // Handle Visa cancel URL
+    res.redirect("/?payment=visa&status=cancelled");
+  });
+
+  // M-Pesa payment routes
+  app.post("/api/mpesa/initiate", async (req, res) => {
+    try {
+      const { amount, phoneNumber, orderId, description } = req.body;
+      
+      if (!amount || !phoneNumber || !orderId) {
+        return res.status(400).json({ 
+          error: "Missing required fields: amount, phoneNumber, orderId" 
+        });
+      }
+
+      const result = await mpesaPaymentService.initiateSTKPush({
+        amount: Math.round(amount),
+        phoneNumber,
+        orderId,
+        description,
+      });
+
+      if (result.success) {
+        res.json({
+          success: true,
+          merchantRequestID: result.merchantRequestID,
+          checkoutRequestID: result.checkoutRequestID,
+          responseDescription: result.responseDescription,
+          customerMessage: result.customerMessage,
+        });
+      } else {
+        res.status(400).json({
+          success: false,
+          error: result.error || result.responseDescription,
+        });
+      }
+    } catch (error: any) {
+      console.error("M-Pesa initiation error:", error);
+      res.status(500).json({ error: "Failed to initiate M-Pesa payment" });
+    }
+  });
+
+  app.post("/api/mpesa/callback", async (req, res) => {
+    try {
+      console.log("M-Pesa callback received:", JSON.stringify(req.body, null, 2));
+      
+      const result = await mpesaPaymentService.handleCallback(req.body);
+      
+      if (result.success && result.status === 'completed') {
+        // Find and update the order based on the checkout request ID
+        // You might need to store the checkoutRequestID in your orders table
+        // For now, we'll log the successful payment
+        console.log("M-Pesa payment successful:", result.paymentInfo);
+        
+        // Update order status - you'll need to implement logic to find the order
+        // based on the M-Pesa transaction details
+      } else if (result.status === 'failed') {
+        console.log("M-Pesa payment failed:", result);
+      }
+
+      // Always return success to M-Pesa to prevent retries
+      res.json({ ResultCode: 0, ResultDesc: "Accepted" });
+    } catch (error: any) {
+      console.error("M-Pesa callback error:", error);
+      res.json({ ResultCode: 1, ResultDesc: "Failed" });
+    }
+  });
+
+  app.post("/api/mpesa/query/:checkoutRequestId", async (req, res) => {
+    try {
+      const { checkoutRequestId } = req.params;
+      
+      const result = await mpesaPaymentService.queryTransactionStatus(checkoutRequestId);
+      
+      if (result.success) {
+        res.json({
+          success: true,
+          transaction: result.result,
+        });
+      } else {
+        res.status(400).json({
+          success: false,
+          error: result.error,
+        });
+      }
+    } catch (error: any) {
+      console.error("M-Pesa query error:", error);
+      res.status(500).json({ error: "Failed to query M-Pesa transaction" });
+    }
+  });
 
   // Products routes
   app.get("/api/products", async (req, res) => {

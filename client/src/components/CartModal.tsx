@@ -2,6 +2,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/hooks/useCart";
 import { useToast } from "@/hooks/use-toast";
+import CheckoutModal from "./CheckoutModal";
+import { useState } from "react";
 
 interface CartModalProps {
   open: boolean;
@@ -11,6 +13,7 @@ interface CartModalProps {
 export default function CartModal({ open, onOpenChange }: CartModalProps) {
   const { cartItems, removeFromCart, updateQuantity, getTotalPrice, clearCart } = useCart();
   const { toast } = useToast();
+  const [checkoutOpen, setCheckoutOpen] = useState(false);
 
   const handleRemoveItem = (itemId: string) => {
     removeFromCart(itemId);
@@ -111,12 +114,7 @@ export default function CartModal({ open, onOpenChange }: CartModalProps) {
                 <div className="space-y-3">
                   <Button 
                     className="w-full bg-gold hover:bg-bronze text-white font-semibold py-3"
-                    onClick={() => {
-                      toast({
-                        title: "Checkout Disabled",
-                        description: "Payment processing is temporarily disabled. Contact us to complete your order.",
-                      });
-                    }}
+                    onClick={() => setCheckoutOpen(true)}
                   >
                     Checkout - ${(totalPrice / 100).toFixed(2)}
                   </Button>
@@ -133,6 +131,11 @@ export default function CartModal({ open, onOpenChange }: CartModalProps) {
           )}
         </div>
       </DialogContent>
+      
+      <CheckoutModal 
+        open={checkoutOpen}
+        onOpenChange={setCheckoutOpen}
+      />
     </Dialog>
   );
 }
