@@ -43,13 +43,23 @@ export class MpesaPaymentService {
       const response = await axios.get(`${MPESA_CONFIG.baseURL}/oauth/v1/generate?grant_type=client_credentials`, {
         headers: {
           'Authorization': `Basic ${auth}`,
+          'Content-Type': 'application/json',
         },
+        timeout: 10000, // 10 second timeout
       });
+
+      if (!response.data.access_token) {
+        throw new Error('No access token received from M-Pesa API');
+      }
 
       return response.data.access_token;
     } catch (error: any) {
-      console.error('M-Pesa access token generation failed:', error.response?.data || error.message);
-      throw new Error('Failed to get M-Pesa access token');
+      console.error('M-Pesa access token generation failed:', {
+        status: error.response?.status,
+        data: error.response?.data,
+        message: error.message
+      });
+      throw new Error(`Failed to get M-Pesa access token: ${error.response?.data?.errorMessage || error.message}`);
     }
   }
 

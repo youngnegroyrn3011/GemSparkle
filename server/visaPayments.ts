@@ -1,11 +1,19 @@
 import Stripe from 'stripe';
 
 // Stripe Configuration for Visa/Credit Card payments
-if (!process.env.STRIPE_SECRET_KEY) {
+// Temporary fix: swap keys if they're incorrectly set
+let stripeSecretKey = process.env.STRIPE_SECRET_KEY;
+if (stripeSecretKey?.startsWith('pk_')) {
+  // Keys are swapped, use the VITE_STRIPE_PUBLIC_KEY which contains the secret
+  stripeSecretKey = process.env.VITE_STRIPE_PUBLIC_KEY;
+  console.log('Warning: Stripe keys were swapped, using correct secret key');
+}
+
+if (!stripeSecretKey) {
   throw new Error('Missing required Stripe secret: STRIPE_SECRET_KEY');
 }
 
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
+const stripe = new Stripe(stripeSecretKey, {
   apiVersion: "2025-07-30.basil",
 });
 
