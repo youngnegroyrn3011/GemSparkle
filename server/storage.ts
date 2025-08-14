@@ -11,12 +11,15 @@ import {
   type InsertProductImage,
   type UploadedImage,
   type InsertUploadedImage,
+  type Currency,
+  type InsertCurrency,
   products,
   cartItems,
   orders,
   admins,
   productImages,
-  uploadedImages
+  uploadedImages,
+  currencies
 } from "@shared/schema";
 import { randomUUID } from "crypto";
 import { db } from "./db";
@@ -40,7 +43,9 @@ export interface IStorage {
   // Orders
   createOrder(order: InsertOrder): Promise<Order>;
   getOrder(id: string): Promise<Order | undefined>;
+  getOrderByPaymentToken(token: string): Promise<Order | undefined>;
   updateOrderStatus(id: string, status: string, paypalOrderId?: string, visaTransactionId?: string, mpesaTransactionId?: string): Promise<Order | undefined>;
+  updateOrderPaymentLink(id: string, token: string, expiry: Date): Promise<Order | undefined>;
   
   // Admin
   getAdminByUsername(username: string): Promise<Admin | undefined>;
@@ -277,6 +282,15 @@ export class DatabaseStorage implements IStorage {
     return order;
   }
 
+  async getOrderByPaymentToken(token: string): Promise<Order | undefined> {
+    const [order] = await db
+      .select()
+      .from(orders)
+      .where(eq(orders.paymentLinkToken, token));
+    
+    return order;
+  }
+
   async updateOrderStatus(id: string, status: string, paypalOrderId?: string, visaTransactionId?: string, mpesaTransactionId?: string): Promise<Order | undefined> {
     const updateData: any = { status, updatedAt: new Date() };
     
@@ -289,6 +303,21 @@ export class DatabaseStorage implements IStorage {
       .where(eq(orders.id, id))
       .returning();
     return order;
+  }
+
+  async updateOrderPaymentLink(id: string, token: string, expiry: Date): Promise<Order | undefined> {
+    const [updatedOrder] = await db
+      .update(orders)
+      .set({ 
+        paymentLinkToken: token,
+        paymentLinkExpiry: expiry,
+        paymentLinkSent: true,
+        updatedAt: new Date()
+      })
+      .where(eq(orders.id, id))
+      .returning();
+    
+    return updatedOrder;
   }
 
   // Admin

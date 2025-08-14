@@ -29,12 +29,29 @@ export const orders = pgTable("orders", {
   mpesaTransactionId: text("mpesa_transaction_id"),
   paymentMethod: text("payment_method").notNull().default("paypal"), // 'paypal', 'visa', 'mpesa'
   totalAmount: integer("total_amount").notNull(),
+  currency: text("currency").notNull().default("USD"),
+  exchangeRate: integer("exchange_rate"), // Exchange rate in basis points (10000 = 1.0000)
+  originalAmount: integer("original_amount"), // Original amount before currency conversion
+  originalCurrency: text("original_currency"),
   status: text("status").notNull().default("pending"), // 'pending', 'completed', 'failed', 'cancelled'
   customerEmail: text("customer_email"),
   customerPhone: text("customer_phone"), // Required for M-Pesa
+  paymentLinkSent: boolean("payment_link_sent").default(false),
+  paymentLinkToken: text("payment_link_token"), // Secure token for email payment links
+  paymentLinkExpiry: timestamp("payment_link_expiry"),
   items: text("items").notNull(), // JSON string of order items
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const currencies = pgTable("currencies", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  code: text("code").notNull().unique(), // USD, EUR, KES, etc.
+  name: text("name").notNull(), // US Dollar, Euro, Kenyan Shilling
+  symbol: text("symbol").notNull(), // $, €, KSh
+  exchangeRate: integer("exchange_rate").notNull(), // Rate to USD in basis points
+  isActive: boolean("is_active").notNull().default(true),
+  lastUpdated: timestamp("last_updated").defaultNow(),
 });
 
 export const admins = pgTable("admins", {
@@ -107,8 +124,15 @@ export const insertUploadedImageSchema = createInsertSchema(uploadedImages).omit
   updatedAt: true,
 });
 
+export const insertCurrencySchema = createInsertSchema(currencies).omit({
+  id: true,
+  lastUpdated: true,
+});
+
 export type UploadedImage = typeof uploadedImages.$inferSelect;
 export type InsertUploadedImage = z.infer<typeof insertUploadedImageSchema>;
+export type Currency = typeof currencies.$inferSelect;
+export type InsertCurrency = z.infer<typeof insertCurrencySchema>;
 
 export type Product = typeof products.$inferSelect;
 export type InsertProduct = z.infer<typeof insertProductSchema>;

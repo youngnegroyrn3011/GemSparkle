@@ -4,11 +4,18 @@ import { storage } from "./storage";
 // import { createPaypalOrder, capturePaypalOrder, loadPaypalDefault } from "./paypal";
 import { visaPaymentService } from "./visaPayments";
 import { mpesaPaymentService } from "./mpesaPayments";
+import { EmailService } from "./emailService";
+import { CurrencyService } from "./currencyService";
 import { insertProductSchema, insertCartItemSchema, insertOrderSchema, insertProductImageSchema, insertUploadedImageSchema } from "@shared/schema";
 import { z } from "zod";
 import { ObjectStorageService, ObjectNotFoundError } from "./objectStorage";
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // Initialize currency service
+  await CurrencyService.initializeCurrencies();
+  
+  // Update exchange rates on startup
+  await CurrencyService.updateExchangeRates();
   // PayPal routes - DISABLED FOR NOW
   app.get("/api/paypal/setup", async (req, res) => {
     res.status(503).json({ error: "PayPal temporarily unavailable" });
@@ -156,6 +163,176 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error: any) {
       console.error("M-Pesa initiation error:", error);
       res.status(500).json({ error: "Failed to initiate M-Pesa payment" });
+    }
+  });
+
+  // Payment link routes
+  app.post("/api/send-payment-link", async (req, res) => {
+    try {
+      const { orderId, currency = 'USD' } = req.body;
+      
+      if (!orderId) {
+        return res.status(400).json({ error: "Order ID is required" });
+      }
+
+      const order = await storage.getOrder(orderId);
+      if (!order) {
+        return res.status(404).json({ error: "Order not found" });
+      }
+
+      if (!order.customerEmail) {
+        return res.status(400).json({ error: "Order missing customer email" });
+      }
+
+      // Convert currency if needed
+      let finalAmount = order.totalAmount;
+      let finalCurrency = currency;
+      
+      if (currency !== 'USD') {
+        const conversion = await CurrencyService.convertCurrency(
+          order.totalAmount,
+          'USD',
+          currency
+        );
+        
+        if (conversion) {
+          finalAmount = conversion.convertedAmount;
+          finalCurrency = currency;
+        }
+      }
+
+      // Generate payment token and expiry
+      const paymentToken = EmailService.generatePaymentToken();
+      const expiry = EmailService.getPaymentLinkExpiry();
+
+      // Update order with payment link info
+      await storage.updateOrderPaymentLink(orderId, paymentToken, expiry);
+
+      // Parse order items
+      const orderItems = JSON.parse(order.items);
+
+      // Send payment link email
+      const emailSent = await EmailService.sendPaymentLink({
+        recipientEmail: order.customerEmail,
+        orderTotal: finalAmount,
+        currency: finalCurrency,
+        paymentToken,
+        orderItems: orderItems.map((item: any) => ({
+          name: item.name,
+          price: item.price,
+          quantity: item.quantity,
+        })),
+      });
+
+      if (emailSent) {
+        res.json({ 
+          success: true, 
+          message: "Payment link sent successfully",
+          paymentToken 
+        });
+      } else {
+        res.status(500).json({ 
+          success: false, 
+          error: "Failed to send payment link email" 
+        });
+      }
+    } catch (error: any) {
+      console.error("Send payment link error:", error);
+      res.status(500).json({ error: "Failed to send payment link" });
+    }
+  });
+
+  // Payment link processing route
+  app.get("/payment/:token", async (req, res) => {
+    try {
+      const { token } = req.params;
+      
+      const order = await storage.getOrderByPaymentToken(token);
+      if (!order) {
+        return res.status(404).send(`
+          <html><body style="font-family: Arial, sans-serif; text-align: center; padding: 50px;">
+            <h1>Payment Link Not Found</h1>
+            <p>This payment link is invalid or has expired.</p>
+          </body></html>
+        `);
+      }
+
+      // Check if link has expired
+      if (order.paymentLinkExpiry && new Date() > order.paymentLinkExpiry) {
+        return res.status(410).send(`
+          <html><body style="font-family: Arial, sans-serif; text-align: center; padding: 50px;">
+            <h1>Payment Link Expired</h1>
+            <p>This payment link has expired. Please contact support for assistance.</p>
+          </body></html>
+        `);
+      }
+
+      // Check if order is already completed
+      if (order.status === 'completed') {
+        return res.send(`
+          <html><body style="font-family: Arial, sans-serif; text-align: center; padding: 50px;">
+            <h1>Payment Already Completed</h1>
+            <p>This order has already been paid for.</p>
+          </body></html>
+        `);
+      }
+
+      // Create Stripe checkout session for this order
+      const checkoutResult = await visaPaymentService.createPaymentSession({
+        amount: order.totalAmount,
+        currency: order.currency || 'USD',
+        orderId: order.id,
+        customerEmail: order.customerEmail!,
+        description: `Gem Passion Order #${order.id}`,
+      });
+
+      if (checkoutResult.success && checkoutResult.url) {
+        // Redirect to Stripe checkout
+        res.redirect(checkoutResult.url);
+      } else {
+        res.status(500).send(`
+          <html><body style="font-family: Arial, sans-serif; text-align: center; padding: 50px;">
+            <h1>Payment Processing Error</h1>
+            <p>Unable to process payment at this time. Please try again later.</p>
+          </body></html>
+        `);
+      }
+    } catch (error: any) {
+      console.error("Payment link processing error:", error);
+      res.status(500).send(`
+        <html><body style="font-family: Arial, sans-serif; text-align: center; padding: 50px;">
+          <h1>Technical Error</h1>
+          <p>An error occurred while processing your payment. Please contact support.</p>
+        </body></html>
+      `);
+    }
+  });
+
+  // Currency API routes
+  app.get("/api/currencies", async (req, res) => {
+    try {
+      const currencies = await CurrencyService.getActiveCurrencies();
+      res.json(currencies);
+    } catch (error) {
+      console.error("Get currencies error:", error);
+      res.status(500).json({ error: "Failed to get currencies" });
+    }
+  });
+
+  app.post("/api/convert-currency", async (req, res) => {
+    try {
+      const { amount, fromCurrency, toCurrency } = req.body;
+      
+      const result = await CurrencyService.convertCurrency(amount, fromCurrency, toCurrency);
+      
+      if (result) {
+        res.json(result);
+      } else {
+        res.status(400).json({ error: "Currency conversion failed" });
+      }
+    } catch (error) {
+      console.error("Currency conversion error:", error);
+      res.status(500).json({ error: "Failed to convert currency" });
     }
   });
 
