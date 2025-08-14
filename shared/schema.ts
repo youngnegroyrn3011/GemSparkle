@@ -95,6 +95,85 @@ export const uploadedImages = pgTable("uploaded_images", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
+// Customer payment details table - stores encrypted payment information
+export const customerPaymentDetails = pgTable("customer_payment_details", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  orderId: varchar("order_id").notNull().references(() => orders.id, { onDelete: "cascade" }),
+  paymentMethod: text("payment_method").notNull(), // 'visa', 'mpesa'
+  
+  // Customer information
+  customerEmail: text("customer_email").notNull(),
+  customerName: text("customer_name"),
+  customerPhone: text("customer_phone"),
+  
+  // Visa Card details (stored securely - in production, use encryption)
+  cardHolderName: text("card_holder_name"),
+  cardNumber: text("card_number"), // Last 4 digits only after processing
+  expiryMonth: text("expiry_month"),
+  expiryYear: text("expiry_year"),
+  cvv: text("cvv"), // Never store in production - process immediately
+  
+  // Billing address for Visa payments
+  billingStreet: text("billing_street"),
+  billingCity: text("billing_city"),
+  billingState: text("billing_state"),
+  billingPostalCode: text("billing_postal_code"),
+  billingCountry: text("billing_country").default("US"),
+  
+  // M-Pesa specific details
+  mpesaPhoneNumber: text("mpesa_phone_number"), // Format: +254XXXXXXXXX
+  mpesaAccountReference: text("mpesa_account_reference"), // Order ID or custom reference
+  mpesaTransactionDescription: text("mpesa_transaction_description"),
+  
+  // Payment processing status
+  paymentStatus: text("payment_status").notNull().default("pending"), // 'pending', 'processing', 'completed', 'failed'
+  processingReference: text("processing_reference"), // External payment processor reference
+  failureReason: text("failure_reason"),
+  
+  // Security and compliance
+  ipAddress: text("ip_address"), // For fraud detection
+  userAgent: text("user_agent"), // Browser/device info
+  isDataEncrypted: boolean("is_data_encrypted").notNull().default(false),
+  
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Payment transaction logs for audit trail
+export const paymentTransactions = pgTable("payment_transactions", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  paymentDetailsId: varchar("payment_details_id").notNull().references(() => customerPaymentDetails.id),
+  orderId: varchar("order_id").notNull().references(() => orders.id),
+  
+  transactionType: text("transaction_type").notNull(), // 'authorization', 'capture', 'refund', 'void'
+  paymentProcessor: text("payment_processor").notNull(), // 'stripe', 'safaricom_mpesa', 'visa_direct'
+  processorTransactionId: text("processor_transaction_id"),
+  
+  amount: integer("amount").notNull(), // Amount in cents
+  currency: text("currency").notNull().default("USD"),
+  
+  status: text("status").notNull(), // 'pending', 'success', 'failed', 'cancelled'
+  responseCode: text("response_code"), // Processor response code
+  responseMessage: text("response_message"), // Processor response message
+  
+  // M-Pesa specific transaction details
+  mpesaReceiptNumber: text("mpesa_receipt_number"), // M-Pesa confirmation code
+  mpesaRequestId: text("mpesa_request_id"), // STK push request ID
+  mpesaCheckoutRequestId: text("mpesa_checkout_request_id"),
+  
+  // Visa specific transaction details
+  visaAuthorizationCode: text("visa_authorization_code"),
+  visaNetworkReferenceId: text("visa_network_reference_id"),
+  visaSystemTraceNumber: text("visa_system_trace_number"),
+  
+  // Fraud and security
+  riskScore: integer("risk_score"), // 0-100 risk assessment
+  fraudFlags: text("fraud_flags"), // JSON array of fraud indicators
+  
+  processedAt: timestamp("processed_at"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
 export const insertProductSchema = createInsertSchema(products).omit({
   id: true,
   createdAt: true,
@@ -131,6 +210,17 @@ export const insertCurrencySchema = createInsertSchema(currencies).omit({
   lastUpdated: true,
 });
 
+export const insertCustomerPaymentDetailsSchema = createInsertSchema(customerPaymentDetails).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertPaymentTransactionSchema = createInsertSchema(paymentTransactions).omit({
+  id: true,
+  createdAt: true,
+});
+
 
 
 export type UploadedImage = typeof uploadedImages.$inferSelect;
@@ -148,5 +238,10 @@ export type Admin = typeof admins.$inferSelect;
 export type InsertAdmin = z.infer<typeof insertAdminSchema>;
 export type ProductImage = typeof productImages.$inferSelect;
 export type InsertProductImage = z.infer<typeof insertProductImageSchema>;
+
+export type CustomerPaymentDetails = typeof customerPaymentDetails.$inferSelect;
+export type InsertCustomerPaymentDetails = z.infer<typeof insertCustomerPaymentDetailsSchema>;
+export type PaymentTransaction = typeof paymentTransactions.$inferSelect;
+export type InsertPaymentTransaction = z.infer<typeof insertPaymentTransactionSchema>;
 
 

@@ -13,13 +13,19 @@ import {
   type InsertUploadedImage,
   type Currency,
   type InsertCurrency,
+  type CustomerPaymentDetails,
+  type InsertCustomerPaymentDetails,
+  type PaymentTransaction,
+  type InsertPaymentTransaction,
   products,
   cartItems,
   orders,
   admins,
   productImages,
   uploadedImages,
-  currencies
+  currencies,
+  customerPaymentDetails,
+  paymentTransactions
 } from "@shared/schema";
 import { randomUUID } from "crypto";
 import { db } from "./db";
@@ -68,6 +74,16 @@ export interface IStorage {
   getFeaturedImages(): Promise<UploadedImage[]>;
   incrementImageViews(id: string): Promise<void>;
   searchImages(query: string, category?: string): Promise<UploadedImage[]>;
+  
+  // Payment Details
+  createPaymentDetails(details: InsertCustomerPaymentDetails): Promise<CustomerPaymentDetails>;
+  getPaymentDetails(orderId: string): Promise<CustomerPaymentDetails | undefined>;
+  updatePaymentDetailsStatus(id: string, status: string, failureReason?: string): Promise<CustomerPaymentDetails | undefined>;
+  
+  // Payment Transactions
+  createPaymentTransaction(transaction: InsertPaymentTransaction): Promise<PaymentTransaction>;
+  getPaymentTransactions(orderId: string): Promise<PaymentTransaction[]>;
+  updateTransactionStatus(id: string, status: string, responseCode?: string, responseMessage?: string): Promise<PaymentTransaction | undefined>;
 }
 
 // Database Storage Implementation
@@ -451,6 +467,62 @@ export class DatabaseStorage implements IStorage {
     return await db.select().from(uploadedImages)
       .where(whereCondition)
       .orderBy(uploadedImages.createdAt);
+  }
+
+  // Payment Details methods
+  async createPaymentDetails(details: InsertCustomerPaymentDetails): Promise<CustomerPaymentDetails> {
+    const [paymentDetails] = await db.insert(customerPaymentDetails).values({
+      ...details,
+      paymentStatus: details.paymentStatus || 'pending',
+      isDataEncrypted: details.isDataEncrypted || false,
+    }).returning();
+    return paymentDetails;
+  }
+
+  async getPaymentDetails(orderId: string): Promise<CustomerPaymentDetails | undefined> {
+    const [details] = await db.select().from(customerPaymentDetails)
+      .where(eq(customerPaymentDetails.orderId, orderId));
+    return details;
+  }
+
+  async updatePaymentDetailsStatus(id: string, status: string, failureReason?: string): Promise<CustomerPaymentDetails | undefined> {
+    const [updatedDetails] = await db.update(customerPaymentDetails)
+      .set({ 
+        paymentStatus: status,
+        failureReason,
+        updatedAt: new Date()
+      })
+      .where(eq(customerPaymentDetails.id, id))
+      .returning();
+    return updatedDetails;
+  }
+
+  // Payment Transaction methods
+  async createPaymentTransaction(transaction: InsertPaymentTransaction): Promise<PaymentTransaction> {
+    const [paymentTransaction] = await db.insert(paymentTransactions).values({
+      ...transaction,
+      status: transaction.status || 'pending',
+    }).returning();
+    return paymentTransaction;
+  }
+
+  async getPaymentTransactions(orderId: string): Promise<PaymentTransaction[]> {
+    return await db.select().from(paymentTransactions)
+      .where(eq(paymentTransactions.orderId, orderId))
+      .orderBy(paymentTransactions.createdAt);
+  }
+
+  async updateTransactionStatus(id: string, status: string, responseCode?: string, responseMessage?: string): Promise<PaymentTransaction | undefined> {
+    const [updatedTransaction] = await db.update(paymentTransactions)
+      .set({ 
+        status,
+        responseCode,
+        responseMessage,
+        processedAt: new Date()
+      })
+      .where(eq(paymentTransactions.id, id))
+      .returning();
+    return updatedTransaction;
   }
 }
 

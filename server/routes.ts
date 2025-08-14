@@ -7,7 +7,7 @@ import { mpesaPaymentService } from "./mpesaPayments";
 import { EmailService } from "./emailService";
 import { CurrencyService } from "./currencyService";
 
-import { insertProductSchema, insertCartItemSchema, insertOrderSchema, insertProductImageSchema, insertUploadedImageSchema } from "@shared/schema";
+import { insertProductSchema, insertCartItemSchema, insertOrderSchema, insertProductImageSchema, insertUploadedImageSchema, insertCustomerPaymentDetailsSchema, insertPaymentTransactionSchema } from "@shared/schema";
 import { z } from "zod";
 import { ObjectStorageService, ObjectNotFoundError } from "./objectStorage";
 
@@ -30,15 +30,71 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.status(503).json({ error: "PayPal temporarily unavailable" });
   });
 
+  // Payment details storage route
+  app.post("/api/payment-details", async (req, res) => {
+    try {
+      const paymentDetailsData = insertCustomerPaymentDetailsSchema.parse(req.body);
+      
+      // Get client IP and user agent for security
+      const ipAddress = req.ip || req.connection.remoteAddress || 'unknown';
+      const userAgent = req.get('User-Agent') || 'unknown';
+      
+      const paymentDetails = await storage.createPaymentDetails({
+        ...paymentDetailsData,
+        ipAddress,
+        userAgent,
+      });
+      
+      res.status(201).json(paymentDetails);
+    } catch (error: any) {
+      console.error("Payment details creation error:", error);
+      res.status(400).json({ error: error.message || "Failed to create payment details" });
+    }
+  });
+
+  // Payment transaction logging route
+  app.post("/api/payment-transactions", async (req, res) => {
+    try {
+      const transactionData = insertPaymentTransactionSchema.parse(req.body);
+      
+      const transaction = await storage.createPaymentTransaction(transactionData);
+      
+      res.status(201).json(transaction);
+    } catch (error: any) {
+      console.error("Payment transaction creation error:", error);
+      res.status(400).json({ error: error.message || "Failed to log payment transaction" });
+    }
+  });
+
   // Visa payment routes
   app.post("/api/visa/create-session", async (req, res) => {
     try {
-      const { amount, currency, orderId, customerEmail, description } = req.body;
+      const { amount, currency, orderId, customerEmail, description, paymentDetails } = req.body;
       
       if (!amount || !currency || !orderId || !customerEmail) {
         return res.status(400).json({ 
           error: "Missing required fields: amount, currency, orderId, customerEmail" 
         });
+      }
+
+      // Store payment details if provided
+      if (paymentDetails) {
+        try {
+          const ipAddress = req.ip || req.connection.remoteAddress || 'unknown';
+          const userAgent = req.get('User-Agent') || 'unknown';
+          
+          await storage.createPaymentDetails({
+            ...paymentDetails,
+            orderId,
+            paymentMethod: 'visa',
+            customerEmail,
+            ipAddress,
+            userAgent,
+          });
+        } catch (detailsError) {
+          console.error("Failed to store payment details:", detailsError);
+          // Continue with payment even if details storage fails
+        }
       }
 
       const result = await visaPaymentService.createPaymentSession({

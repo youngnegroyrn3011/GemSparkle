@@ -20,7 +20,27 @@ interface CheckoutModalProps {
 interface OrderDetails {
   customerEmail: string;
   customerPhone: string;
+  customerName: string;
   paymentMethod: 'visa' | 'mpesa';
+}
+
+interface VisaCardDetails {
+  cardHolderName: string;
+  cardNumber: string;
+  expiryMonth: string;
+  expiryYear: string;
+  cvv: string;
+  billingStreet: string;
+  billingCity: string;
+  billingState: string;
+  billingPostalCode: string;
+  billingCountry: string;
+}
+
+interface MpesaDetails {
+  phoneNumber: string;
+  accountReference: string;
+  transactionDescription: string;
 }
 
 interface PaymentStatus {
@@ -37,7 +57,27 @@ export default function CheckoutModal({ open, onOpenChange }: CheckoutModalProps
   const [orderDetails, setOrderDetails] = useState<OrderDetails>({
     customerEmail: '',
     customerPhone: '',
+    customerName: '',
     paymentMethod: 'visa',
+  });
+
+  const [visaCardDetails, setVisaCardDetails] = useState<VisaCardDetails>({
+    cardHolderName: '',
+    cardNumber: '',
+    expiryMonth: '',
+    expiryYear: '',
+    cvv: '',
+    billingStreet: '',
+    billingCity: '',
+    billingState: '',
+    billingPostalCode: '',
+    billingCountry: 'US',
+  });
+
+  const [mpesaDetails, setMpesaDetails] = useState<MpesaDetails>({
+    phoneNumber: '',
+    accountReference: '',
+    transactionDescription: 'Gem Passion - Gemstone Purchase',
   });
   
   const [paymentStatus, setPaymentStatus] = useState<PaymentStatus>({ status: 'idle' });
@@ -50,7 +90,25 @@ export default function CheckoutModal({ open, onOpenChange }: CheckoutModalProps
     setOrderDetails({
       customerEmail: '',
       customerPhone: '',
+      customerName: '',
       paymentMethod: 'visa',
+    });
+    setVisaCardDetails({
+      cardHolderName: '',
+      cardNumber: '',
+      expiryMonth: '',
+      expiryYear: '',
+      cvv: '',
+      billingStreet: '',
+      billingCity: '',
+      billingState: '',
+      billingPostalCode: '',
+      billingCountry: 'US',
+    });
+    setMpesaDetails({
+      phoneNumber: '',
+      accountReference: '',
+      transactionDescription: 'Gem Passion - Gemstone Purchase',
     });
     setPaymentStatus({ status: 'idle' });
     setIsProcessing(false);
@@ -63,6 +121,16 @@ export default function CheckoutModal({ open, onOpenChange }: CheckoutModalProps
   }, [open]);
 
   const validateForm = (): boolean => {
+    // Basic customer info validation
+    if (!orderDetails.customerName.trim()) {
+      toast({
+        title: "Name Required",
+        description: "Please enter your full name",
+        variant: "destructive",
+      });
+      return false;
+    }
+
     if (!orderDetails.customerEmail.trim()) {
       toast({
         title: "Email Required",
@@ -82,20 +150,107 @@ export default function CheckoutModal({ open, onOpenChange }: CheckoutModalProps
       return false;
     }
 
-    if (orderDetails.paymentMethod === 'mpesa' && !orderDetails.customerPhone.trim()) {
+    if (!orderDetails.customerPhone.trim()) {
       toast({
         title: "Phone Number Required",
-        description: "Phone number is required for M-Pesa payments",
+        description: "Please enter your phone number",
         variant: "destructive",
       });
       return false;
     }
 
-    if (orderDetails.paymentMethod === 'mpesa') {
-      const phoneRegex = /^(\+?254|0)?[17]\d{8}$/;
-      if (!phoneRegex.test(orderDetails.customerPhone.replace(/\s/g, ''))) {
+    // Visa card validation
+    if (orderDetails.paymentMethod === 'visa') {
+      if (!visaCardDetails.cardHolderName.trim()) {
         toast({
-          title: "Invalid Phone Number",
+          title: "Cardholder Name Required",
+          description: "Please enter the cardholder's name",
+          variant: "destructive",
+        });
+        return false;
+      }
+
+      const cardNumber = visaCardDetails.cardNumber.replace(/\s/g, '');
+      if (!cardNumber || cardNumber.length < 13 || cardNumber.length > 19) {
+        toast({
+          title: "Invalid Card Number",
+          description: "Please enter a valid card number",
+          variant: "destructive",
+        });
+        return false;
+      }
+
+      if (!visaCardDetails.expiryMonth || !visaCardDetails.expiryYear) {
+        toast({
+          title: "Expiry Date Required",
+          description: "Please enter the card expiry date",
+          variant: "destructive",
+        });
+        return false;
+      }
+
+      const month = parseInt(visaCardDetails.expiryMonth);
+      const year = parseInt(`20${visaCardDetails.expiryYear}`);
+      const currentDate = new Date();
+      const currentYear = currentDate.getFullYear();
+      const currentMonth = currentDate.getMonth() + 1;
+
+      if (month < 1 || month > 12) {
+        toast({
+          title: "Invalid Month",
+          description: "Please enter a valid month (01-12)",
+          variant: "destructive",
+        });
+        return false;
+      }
+
+      if (year < currentYear || (year === currentYear && month < currentMonth)) {
+        toast({
+          title: "Card Expired",
+          description: "Please enter a valid expiry date",
+          variant: "destructive",
+        });
+        return false;
+      }
+
+      if (!visaCardDetails.cvv || visaCardDetails.cvv.length < 3) {
+        toast({
+          title: "CVV Required",
+          description: "Please enter the card CVV/CVC",
+          variant: "destructive",
+        });
+        return false;
+      }
+
+      // Billing address validation
+      if (!visaCardDetails.billingStreet.trim() || !visaCardDetails.billingCity.trim() || 
+          !visaCardDetails.billingState.trim() || !visaCardDetails.billingPostalCode.trim()) {
+        toast({
+          title: "Billing Address Required",
+          description: "Please complete your billing address",
+          variant: "destructive",
+        });
+        return false;
+      }
+    }
+
+    // M-Pesa validation
+    if (orderDetails.paymentMethod === 'mpesa') {
+      const phoneNumber = mpesaDetails.phoneNumber || orderDetails.customerPhone;
+      const phoneRegex = /^(\+?254|0)?[17]\d{8}$/;
+      
+      if (!phoneNumber.trim()) {
+        toast({
+          title: "M-Pesa Phone Required",
+          description: "Please enter your M-Pesa phone number",
+          variant: "destructive",
+        });
+        return false;
+      }
+
+      if (!phoneRegex.test(phoneNumber.replace(/\s/g, ''))) {
+        toast({
+          title: "Invalid M-Pesa Number",
           description: "Please enter a valid Kenyan phone number (e.g., +254712345678)",
           variant: "destructive",
         });
@@ -144,12 +299,32 @@ export default function CheckoutModal({ open, onOpenChange }: CheckoutModalProps
       const convertedAmount = convertPrice(totalPrice / 100); // Convert cents to currency amount
       const finalAmount = Math.round(convertedAmount * 100); // Convert back to cents for API
       
+      // Prepare payment details for storage
+      const paymentDetailsData = {
+        orderId,
+        paymentMethod: 'visa',
+        customerEmail: orderDetails.customerEmail,
+        customerName: orderDetails.customerName,
+        customerPhone: orderDetails.customerPhone,
+        cardHolderName: visaCardDetails.cardHolderName,
+        cardNumber: `****-****-****-${visaCardDetails.cardNumber.slice(-4)}`, // Store only last 4 digits
+        expiryMonth: visaCardDetails.expiryMonth,
+        expiryYear: visaCardDetails.expiryYear,
+        // Note: CVV should never be stored in production
+        billingStreet: visaCardDetails.billingStreet,
+        billingCity: visaCardDetails.billingCity,
+        billingState: visaCardDetails.billingState,
+        billingPostalCode: visaCardDetails.billingPostalCode,
+        billingCountry: visaCardDetails.billingCountry,
+      };
+      
       const sessionResponse = await apiRequest('POST', '/api/visa/create-session', {
         amount: finalAmount,
         currency: selectedCurrency.code,
         orderId: orderId,
         customerEmail: orderDetails.customerEmail,
         description: 'Gem Passion - Gemstone Purchase',
+        paymentDetails: paymentDetailsData,
       });
 
       const sessionData = await sessionResponse.json();
@@ -157,78 +332,89 @@ export default function CheckoutModal({ open, onOpenChange }: CheckoutModalProps
       if (sessionData.success) {
         setPaymentStatus({ 
           status: 'processing', 
-          message: 'Redirecting to Visa Checkout...' 
+          message: 'Processing Visa payment...' 
         });
         
         // For development: simulate successful Visa payment
-        setPaymentStatus({
-          status: 'success',
-          message: 'Visa payment completed successfully!',
-        });
-        
-        clearCart();
-        
-        toast({
-          title: "Payment Successful",
-          description: "Your Visa payment has been processed",
-        });
-        
         setTimeout(() => {
-          onOpenChange(false);
-          setPaymentStatus({ status: 'idle', message: '' });
+          setPaymentStatus({
+            status: 'success',
+            message: 'Visa payment completed successfully!',
+            transactionId: sessionData.paymentIntentId,
+          });
+          clearCart();
         }, 2000);
       } else {
-        throw new Error(sessionData.error);
+        throw new Error(sessionData.error || 'Failed to create Visa payment session');
       }
     } catch (error: any) {
       setPaymentStatus({
         status: 'error',
-        message: error.message || 'Failed to process Visa payment',
+        message: error.message || 'Visa payment failed',
       });
     }
   };
 
   const processMpesaPayment = async (orderId: string) => {
     try {
-      setPaymentStatus({ 
-        status: 'processing', 
-        message: 'Initiating M-Pesa STK push...' 
-      });
+      setPaymentStatus({ status: 'processing', message: 'Initiating M-Pesa payment...' });
       
       // Convert amount properly for M-Pesa processing
       const convertedAmount = convertPrice(totalPrice / 100); // Convert cents to currency amount
       const finalAmount = Math.round(convertedAmount * 100); // Convert back to cents for API
       
+      // Prepare M-Pesa payment details for storage
+      const mpesaPhone = mpesaDetails.phoneNumber || orderDetails.customerPhone;
+      const paymentDetailsData = {
+        orderId,
+        paymentMethod: 'mpesa',
+        customerEmail: orderDetails.customerEmail,
+        customerName: orderDetails.customerName,
+        customerPhone: orderDetails.customerPhone,
+        mpesaPhoneNumber: mpesaPhone,
+        mpesaAccountReference: mpesaDetails.accountReference || orderId,
+        mpesaTransactionDescription: mpesaDetails.transactionDescription,
+      };
+
+      // Store payment details first
+      try {
+        await apiRequest('POST', '/api/payment-details', paymentDetailsData);
+      } catch (detailsError) {
+        console.error('Failed to store payment details:', detailsError);
+        // Continue with payment even if details storage fails
+      }
+      
       const response = await apiRequest('POST', '/api/mpesa/initiate', {
         amount: finalAmount,
-        phoneNumber: orderDetails.customerPhone,
+        phoneNumber: mpesaPhone,
         orderId: orderId,
-        description: 'Gem Passion - Gemstone Purchase',
+        description: mpesaDetails.transactionDescription,
       });
 
       const data = await response.json();
 
-      // For development: simulate successful M-Pesa payment
-      setPaymentStatus({
-        status: 'success',
-        message: 'M-Pesa payment completed successfully!',
-      });
-      
-      clearCart();
-      
-      toast({
-        title: "Payment Successful",
-        description: "Your M-Pesa payment has been processed",
-      });
-      
-      setTimeout(() => {
-        onOpenChange(false);
-        setPaymentStatus({ status: 'idle', message: '' });
-      }, 2000);
+      if (data.success) {
+        setPaymentStatus({
+          status: 'processing',
+          message: 'M-Pesa payment request sent. Please check your phone for PIN prompt.',
+        });
+        
+        // For development: simulate successful M-Pesa payment
+        setTimeout(() => {
+          setPaymentStatus({
+            status: 'success',
+            message: 'M-Pesa payment completed successfully!',
+            transactionId: data.merchantRequestID,
+          });
+          clearCart();
+        }, 3000);
+      } else {
+        throw new Error(data.error || 'Failed to initiate M-Pesa payment');
+      }
     } catch (error: any) {
       setPaymentStatus({
         status: 'error',
-        message: error.message || 'Failed to initiate M-Pesa payment',
+        message: error.message || 'M-Pesa payment failed',
       });
     }
   };
@@ -331,6 +517,20 @@ export default function CheckoutModal({ open, onOpenChange }: CheckoutModalProps
             </CardHeader>
             <CardContent className="space-y-4">
               <div>
+                <Label htmlFor="name">Full Name *</Label>
+                <Input
+                  id="name"
+                  type="text"
+                  value={orderDetails.customerName}
+                  onChange={(e) => setOrderDetails({
+                    ...orderDetails,
+                    customerName: e.target.value
+                  })}
+                  placeholder="John Doe"
+                  disabled={isProcessing}
+                />
+              </div>
+              <div>
                 <Label htmlFor="email">Email Address *</Label>
                 <Input
                   id="email"
@@ -341,6 +541,20 @@ export default function CheckoutModal({ open, onOpenChange }: CheckoutModalProps
                     customerEmail: e.target.value
                   })}
                   placeholder="your@email.com"
+                  disabled={isProcessing}
+                />
+              </div>
+              <div>
+                <Label htmlFor="phone">Phone Number *</Label>
+                <Input
+                  id="phone"
+                  type="tel"
+                  value={orderDetails.customerPhone}
+                  onChange={(e) => setOrderDetails({
+                    ...orderDetails,
+                    customerPhone: e.target.value
+                  })}
+                  placeholder={orderDetails.paymentMethod === 'mpesa' ? '+254712345678' : '+1234567890'}
                   disabled={isProcessing}
                 />
               </div>
@@ -392,28 +606,281 @@ export default function CheckoutModal({ open, onOpenChange }: CheckoutModalProps
                 </div>
               </RadioGroup>
 
-              {/* Phone Number for M-Pesa */}
-              {orderDetails.paymentMethod === 'mpesa' && (
-                <div className="mt-4">
-                  <Label htmlFor="phone">M-Pesa Phone Number *</Label>
+            </CardContent>
+          </Card>
+
+          {/* Visa Card Details Form */}
+          {orderDetails.paymentMethod === 'visa' && (
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-lg text-brown flex items-center">
+                  <CreditCard className="w-5 h-5 mr-2" />
+                  Visa Card Details
+                </CardTitle>
+                <CardDescription>Enter your Visa card information securely</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div>
+                  <Label htmlFor="cardHolderName">Cardholder Name *</Label>
                   <Input
-                    id="phone"
-                    type="tel"
-                    value={orderDetails.customerPhone}
-                    onChange={(e) => setOrderDetails({
-                      ...orderDetails,
-                      customerPhone: e.target.value
+                    id="cardHolderName"
+                    type="text"
+                    value={visaCardDetails.cardHolderName}
+                    onChange={(e) => setVisaCardDetails({
+                      ...visaCardDetails,
+                      cardHolderName: e.target.value
                     })}
+                    placeholder="John Doe"
+                    disabled={isProcessing}
+                  />
+                </div>
+                
+                <div>
+                  <Label htmlFor="cardNumber">Card Number *</Label>
+                  <Input
+                    id="cardNumber"
+                    type="text"
+                    value={visaCardDetails.cardNumber}
+                    onChange={(e) => {
+                      const value = e.target.value.replace(/\s/g, '').replace(/\D/g, '');
+                      const formatted = value.replace(/(\d{4})(?=\d)/g, '$1 ');
+                      setVisaCardDetails({
+                        ...visaCardDetails,
+                        cardNumber: formatted
+                      });
+                    }}
+                    placeholder="1234 5678 9012 3456"
+                    maxLength={19}
+                    disabled={isProcessing}
+                  />
+                </div>
+
+                <div className="grid grid-cols-3 gap-4">
+                  <div>
+                    <Label htmlFor="expiryMonth">Month *</Label>
+                    <Input
+                      id="expiryMonth"
+                      type="text"
+                      value={visaCardDetails.expiryMonth}
+                      onChange={(e) => {
+                        const value = e.target.value.replace(/\D/g, '');
+                        if (value <= 12) {
+                          setVisaCardDetails({
+                            ...visaCardDetails,
+                            expiryMonth: value
+                          });
+                        }
+                      }}
+                      placeholder="MM"
+                      maxLength={2}
+                      disabled={isProcessing}
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="expiryYear">Year *</Label>
+                    <Input
+                      id="expiryYear"
+                      type="text"
+                      value={visaCardDetails.expiryYear}
+                      onChange={(e) => {
+                        const value = e.target.value.replace(/\D/g, '');
+                        setVisaCardDetails({
+                          ...visaCardDetails,
+                          expiryYear: value
+                        });
+                      }}
+                      placeholder="YY"
+                      maxLength={2}
+                      disabled={isProcessing}
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="cvv">CVV *</Label>
+                    <Input
+                      id="cvv"
+                      type="text"
+                      value={visaCardDetails.cvv}
+                      onChange={(e) => {
+                        const value = e.target.value.replace(/\D/g, '');
+                        setVisaCardDetails({
+                          ...visaCardDetails,
+                          cvv: value
+                        });
+                      }}
+                      placeholder="123"
+                      maxLength={4}
+                      disabled={isProcessing}
+                    />
+                  </div>
+                </div>
+
+                <div className="border-t pt-4">
+                  <h4 className="font-semibold text-brown mb-3">Billing Address</h4>
+                  <div className="grid grid-cols-1 gap-4">
+                    <div>
+                      <Label htmlFor="billingStreet">Street Address *</Label>
+                      <Input
+                        id="billingStreet"
+                        type="text"
+                        value={visaCardDetails.billingStreet}
+                        onChange={(e) => setVisaCardDetails({
+                          ...visaCardDetails,
+                          billingStreet: e.target.value
+                        })}
+                        placeholder="123 Main Street"
+                        disabled={isProcessing}
+                      />
+                    </div>
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <Label htmlFor="billingCity">City *</Label>
+                        <Input
+                          id="billingCity"
+                          type="text"
+                          value={visaCardDetails.billingCity}
+                          onChange={(e) => setVisaCardDetails({
+                            ...visaCardDetails,
+                            billingCity: e.target.value
+                          })}
+                          placeholder="New York"
+                          disabled={isProcessing}
+                        />
+                      </div>
+                      <div>
+                        <Label htmlFor="billingState">State/Province *</Label>
+                        <Input
+                          id="billingState"
+                          type="text"
+                          value={visaCardDetails.billingState}
+                          onChange={(e) => setVisaCardDetails({
+                            ...visaCardDetails,
+                            billingState: e.target.value
+                          })}
+                          placeholder="NY"
+                          disabled={isProcessing}
+                        />
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <Label htmlFor="billingPostalCode">Postal Code *</Label>
+                        <Input
+                          id="billingPostalCode"
+                          type="text"
+                          value={visaCardDetails.billingPostalCode}
+                          onChange={(e) => setVisaCardDetails({
+                            ...visaCardDetails,
+                            billingPostalCode: e.target.value
+                          })}
+                          placeholder="10001"
+                          disabled={isProcessing}
+                        />
+                      </div>
+                      <div>
+                        <Label htmlFor="billingCountry">Country *</Label>
+                        <Input
+                          id="billingCountry"
+                          type="text"
+                          value={visaCardDetails.billingCountry}
+                          onChange={(e) => setVisaCardDetails({
+                            ...visaCardDetails,
+                            billingCountry: e.target.value
+                          })}
+                          placeholder="US"
+                          disabled={isProcessing}
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          )}
+
+          {/* M-Pesa Details Form */}
+          {orderDetails.paymentMethod === 'mpesa' && (
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-lg text-brown flex items-center">
+                  <Phone className="w-5 h-5 mr-2" />
+                  M-Pesa Payment Details
+                </CardTitle>
+                <CardDescription>Configure your M-Pesa payment information</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div>
+                  <Label htmlFor="mpesaPhoneNumber">M-Pesa Phone Number *</Label>
+                  <Input
+                    id="mpesaPhoneNumber"
+                    type="tel"
+                    value={mpesaDetails.phoneNumber}
+                    onChange={(e) => {
+                      const value = e.target.value.replace(/[^\d+]/g, '');
+                      setMpesaDetails({
+                        ...mpesaDetails,
+                        phoneNumber: value
+                      });
+                    }}
                     placeholder="+254712345678"
                     disabled={isProcessing}
                   />
                   <p className="text-xs text-brown opacity-60 mt-1">
-                    Enter your registered M-Pesa number (e.g., +254712345678)
+                    Enter your registered M-Pesa number (format: +254XXXXXXXXX)
                   </p>
                 </div>
-              )}
-            </CardContent>
-          </Card>
+                
+                <div>
+                  <Label htmlFor="accountReference">Account Reference</Label>
+                  <Input
+                    id="accountReference"
+                    type="text"
+                    value={mpesaDetails.accountReference}
+                    onChange={(e) => setMpesaDetails({
+                      ...mpesaDetails,
+                      accountReference: e.target.value
+                    })}
+                    placeholder="Order reference or account number"
+                    disabled={isProcessing}
+                  />
+                  <p className="text-xs text-brown opacity-60 mt-1">
+                    Optional: Custom reference for this transaction
+                  </p>
+                </div>
+
+                <div>
+                  <Label htmlFor="transactionDescription">Transaction Description</Label>
+                  <Input
+                    id="transactionDescription"
+                    type="text"
+                    value={mpesaDetails.transactionDescription}
+                    onChange={(e) => setMpesaDetails({
+                      ...mpesaDetails,
+                      transactionDescription: e.target.value
+                    })}
+                    disabled={isProcessing}
+                  />
+                  <p className="text-xs text-brown opacity-60 mt-1">
+                    This will appear in your M-Pesa transaction history
+                  </p>
+                </div>
+
+                <div className="bg-green-50 border border-green-200 rounded-lg p-4">
+                  <div className="flex items-start space-x-3">
+                    <Phone className="w-5 h-5 text-green-600 mt-0.5" />
+                    <div>
+                      <h4 className="font-semibold text-green-800">M-Pesa STK Push Process</h4>
+                      <p className="text-sm text-green-700 mt-1">
+                        1. Click "Complete Payment" below<br/>
+                        2. Check your phone for M-Pesa PIN prompt<br/>
+                        3. Enter your M-Pesa PIN to complete payment<br/>
+                        4. You'll receive a confirmation SMS
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          )}
 
           {/* Payment Status */}
           {paymentStatus.status !== 'idle' && (
