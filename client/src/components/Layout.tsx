@@ -173,6 +173,54 @@ export default function Layout({ children }: LayoutProps) {
                   <i className="fas fa-th-large mr-3 w-5"></i>
                   {t.categories}
                 </button>
+                
+                {/* Quick Category Access for Mobile */}
+                <div className="py-2 border-b border-gray-100">
+                  <span className="text-sm text-brown/70 font-medium mb-2 block">Quick Category Access:</span>
+                  <div className="grid grid-cols-2 gap-2">
+                    <button 
+                      onClick={() => handleMobileNavClick(() => {
+                        scrollToSection('products');
+                        // In a real implementation, this would trigger category filtering
+                        console.log('Filter by healing stones');
+                      })}
+                      className="flex items-center gap-2 p-2 text-left text-sm text-brown hover:text-bronze hover:bg-cream rounded transition-colors"
+                    >
+                      <i className="fas fa-heart text-green-600"></i>
+                      <span>Healing</span>
+                    </button>
+                    <button 
+                      onClick={() => handleMobileNavClick(() => {
+                        scrollToSection('products');
+                        console.log('Filter by birthstones');
+                      })}
+                      className="flex items-center gap-2 p-2 text-left text-sm text-brown hover:text-bronze hover:bg-cream rounded transition-colors"
+                    >
+                      <i className="fas fa-birthday-cake text-purple-600"></i>
+                      <span>Birthstones</span>
+                    </button>
+                    <button 
+                      onClick={() => handleMobileNavClick(() => {
+                        scrollToSection('products');
+                        console.log('Filter by rare specimens');
+                      })}
+                      className="flex items-center gap-2 p-2 text-left text-sm text-brown hover:text-bronze hover:bg-cream rounded transition-colors"
+                    >
+                      <i className="fas fa-star text-gold"></i>
+                      <span>Rare</span>
+                    </button>
+                    <button 
+                      onClick={() => handleMobileNavClick(() => {
+                        scrollToSection('products');
+                        console.log('Filter by raw crystals');
+                      })}
+                      className="flex items-center gap-2 p-2 text-left text-sm text-brown hover:text-bronze hover:bg-cream rounded transition-colors"
+                    >
+                      <i className="fas fa-gem text-blue-600"></i>
+                      <span>Crystals</span>
+                    </button>
+                  </div>
+                </div>
                 <button 
                   onClick={() => scrollToSection('footer')}
                   className="block w-full text-left text-brown hover:text-bronze transition-colors font-medium py-2 border-b border-gray-100"

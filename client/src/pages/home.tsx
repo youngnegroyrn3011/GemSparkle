@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useState, useEffect } from "react";
 import Layout from "@/components/Layout";
 import ProductCard from "@/components/ProductCard";
+import CategoryDropdown from "@/components/CategoryDropdown";
 import { LanguageSelector } from "@/components/LanguageSelector";
 import { useLanguage } from "@/hooks/useLanguage";
 import { useCurrency } from "@/hooks/useCurrency";
@@ -171,19 +172,50 @@ export default function Home() {
     setCurrentSlide(index);
   };
 
-  const categorizeProducts = (products: Product[]) => {
+  const getProductsByCategory = () => {
+    if (!products) return {};
     const categories = {
-      "Healing Stones": products.filter(p => p.category === "Healing Stones"),
-      "Birthstones": products.filter(p => p.category === "Birthstones"),
-      "Rare Specimens": products.filter(p => p.category === "Rare Specimens"),
-      "Raw Crystals": products.filter(p => p.category === "Raw Crystals"),
+      "healing": products.filter(p => p.category === "Healing Stones"),
+      "birthstone": products.filter(p => p.category === "Birthstones"), 
+      "rare": products.filter(p => p.category === "Rare Specimens"),
+      "crystal": products.filter(p => p.category === "Raw Crystals"),
+      "tumbled": products.filter(p => p.category === "Tumbled Stones"),
+      "jewelry": products.filter(p => p.category === "Jewelry Grade"),
+      "decorative": products.filter(p => p.category === "Decorative"),
+      "collection": products.filter(p => p.category === "Collectors"),
     };
     return categories;
   };
 
+  const getProductCounts = () => {
+    if (!products) return {};
+    const categories = getProductsByCategory();
+    const counts: Record<string, number> = {};
+    Object.entries(categories).forEach(([key, categoryProducts]) => {
+      counts[key] = categoryProducts.length;
+    });
+    return counts;
+  };
+
   const getFilteredProducts = () => {
     if (!selectedCategory || !products) return products || [];
-    return products.filter(p => p.category === selectedCategory);
+    
+    // Map category IDs to actual category names
+    const categoryMapping: Record<string, string> = {
+      "healing": "Healing Stones",
+      "birthstone": "Birthstones", 
+      "rare": "Rare Specimens",
+      "crystal": "Raw Crystals",
+      "tumbled": "Tumbled Stones",
+      "jewelry": "Jewelry Grade",
+      "decorative": "Decorative",
+      "collection": "Collectors",
+    };
+    
+    const categoryName = categoryMapping[selectedCategory];
+    if (!categoryName) return products;
+    
+    return products.filter(p => p.category === categoryName);
   };
 
   const handleCategoryClick = (category: string) => {
@@ -426,6 +458,22 @@ export default function Home() {
             <p className="text-base text-brown opacity-70 max-w-2xl mx-auto">
               Explore our carefully curated selection of premium gemstones, each certified for authenticity and quality.
             </p>
+          </div>
+
+          {/* Category Filter Dropdown - Mobile Optimized */}
+          <div className="flex flex-col sm:flex-row justify-between items-center mb-8 gap-4">
+            <div className="flex items-center gap-2 text-brown">
+              <i className="fas fa-filter text-gold"></i>
+              <span className="font-medium">Filter by Category:</span>
+            </div>
+            <div className="w-full sm:w-auto sm:min-w-[300px]">
+              <CategoryDropdown
+                selectedCategory={selectedCategory}
+                onCategoryChange={setSelectedCategory}
+                isMobile={true}
+                productCounts={getProductCounts()}
+              />
+            </div>
           </div>
 
           {error && (
@@ -812,7 +860,7 @@ export default function Home() {
               <h4 className="font-semibold text-brown text-sm">HEALING STONES</h4>
               <p className="text-xs text-brown opacity-70 mt-1">Wellness & Spiritual</p>
               <p className="text-xs text-gold font-semibold mt-2">
-                {categorizeProducts(products || [])["Healing Stones"]?.length || 0} items
+                {getProductsByCategory()["healing"]?.length || 0} items
               </p>
             </div>
 
@@ -828,7 +876,7 @@ export default function Home() {
               <h4 className="font-semibold text-brown text-sm">BIRTHSTONES</h4>
               <p className="text-xs text-brown opacity-70 mt-1">Monthly Traditions</p>
               <p className="text-xs text-gold font-semibold mt-2">
-                {categorizeProducts(products || [])["Birthstones"]?.length || 0} items
+                {getProductsByCategory()["birthstone"]?.length || 0} items
               </p>
             </div>
 
@@ -844,7 +892,7 @@ export default function Home() {
               <h4 className="font-semibold text-brown text-sm">RARE SPECIMENS</h4>
               <p className="text-xs text-brown opacity-70 mt-1">Collector Grade</p>
               <p className="text-xs text-gold font-semibold mt-2">
-                {categorizeProducts(products || [])["Rare Specimens"]?.length || 0} items
+                {getProductsByCategory()["rare"]?.length || 0} items
               </p>
             </div>
 
@@ -860,7 +908,7 @@ export default function Home() {
               <h4 className="font-semibold text-brown text-sm">RAW CRYSTALS</h4>
               <p className="text-xs text-brown opacity-70 mt-1">Natural Formations</p>
               <p className="text-xs text-gold font-semibold mt-2">
-                {categorizeProducts(products || [])["Raw Crystals"]?.length || 0} items
+                {getProductsByCategory()["crystal"]?.length || 0} items
               </p>
             </div>
           </div>
@@ -888,7 +936,7 @@ export default function Home() {
           </div>
 
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {categorizeProducts(products || []).hasOwnProperty("Healing Stones") && (
+            {getProductsByCategory()["healing"]?.length > 0 && (
               <div 
                 onClick={() => handleCategoryClick("Healing Stones")}
                 className={`bg-white rounded-lg p-6 shadow-sm hover:shadow-md transition-all duration-300 cursor-pointer border-2 transform hover:scale-105 ${
@@ -912,12 +960,12 @@ export default function Home() {
                 <h4 className="text-lg font-semibold text-brown mb-2">Healing Stones</h4>
                 <p className="text-brown opacity-70 text-sm mb-3">Gemstones for wellness and spiritual healing</p>
                 <div className="text-gold font-semibold text-sm">
-                  {categorizeProducts(products || [])["Healing Stones"]?.length || 0} Items
+                  {getProductsByCategory()["healing"]?.length || 0} Items
                 </div>
               </div>
             )}
 
-            {categorizeProducts(products || []).hasOwnProperty("Birthstones") && (
+            {getProductsByCategory()["birthstone"]?.length > 0 && (
               <div 
                 onClick={() => handleCategoryClick("Birthstones")}
                 className={`bg-white rounded-lg p-6 shadow-sm hover:shadow-md transition-all duration-300 cursor-pointer border-2 transform hover:scale-105 ${
@@ -941,12 +989,12 @@ export default function Home() {
                 <h4 className="text-lg font-semibold text-brown mb-2">Birthstones</h4>
                 <p className="text-brown opacity-70 text-sm mb-3">Traditional monthly birthstone collection</p>
                 <div className="text-gold font-semibold text-sm">
-                  {categorizeProducts(products || [])["Birthstones"]?.length || 0} Items
+                  {getProductsByCategory()["birthstone"]?.length || 0} Items
                 </div>
               </div>
             )}
 
-            {categorizeProducts(products || []).hasOwnProperty("Rare Specimens") && (
+            {getProductsByCategory()["rare"]?.length > 0 && (
               <div 
                 onClick={() => handleCategoryClick("Rare Specimens")}
                 className={`bg-white rounded-lg p-6 shadow-sm hover:shadow-md transition-all duration-300 cursor-pointer border-2 transform hover:scale-105 ${
@@ -970,12 +1018,12 @@ export default function Home() {
                 <h4 className="text-lg font-semibold text-brown mb-2">Rare Specimens</h4>
                 <p className="text-brown opacity-70 text-sm mb-3">Unique and collector-grade gemstones</p>
                 <div className="text-gold font-semibold text-sm">
-                  {categorizeProducts(products || [])["Rare Specimens"]?.length || 0} Items
+                  {getProductsByCategory()["rare"]?.length || 0} Items
                 </div>
               </div>
             )}
 
-            {categorizeProducts(products || []).hasOwnProperty("Raw Crystals") && (
+            {getProductsByCategory()["crystal"]?.length > 0 && (
               <div 
                 onClick={() => handleCategoryClick("Raw Crystals")}
                 className={`bg-white rounded-lg p-6 shadow-sm hover:shadow-md transition-all duration-300 cursor-pointer border-2 transform hover:scale-105 ${
@@ -999,7 +1047,7 @@ export default function Home() {
                 <h4 className="text-lg font-semibold text-brown mb-2">Raw Crystals</h4>
                 <p className="text-brown opacity-70 text-sm mb-3">Natural unpolished crystal formations</p>
                 <div className="text-gold font-semibold text-sm">
-                  {categorizeProducts(products || [])["Raw Crystals"]?.length || 0} Items
+                  {getProductsByCategory()["crystal"]?.length || 0} Items
                 </div>
               </div>
             )}
