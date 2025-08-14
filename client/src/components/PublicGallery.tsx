@@ -7,7 +7,9 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useTranslator } from '@/hooks/useTranslator';
+import { useCurrency } from '@/hooks/useCurrency';
 import type { UploadedImage } from '@shared/schema';
+import PriceOverlayImage from './PriceOverlayImage';
 import { 
   Search, Eye, Star, MapPin, Gem, 
   Phone, MessageCircle, Info, Sparkles
@@ -25,6 +27,7 @@ export function PublicGallery() {
   const [showFeaturedOnly, setShowFeaturedOnly] = useState(false);
   const [selectedImage, setSelectedImage] = useState<UploadedImage | null>(null);
   const { translate } = useTranslator();
+  const { formatPrice } = useCurrency();
 
   // Query for public images (all gemstones from database)
   const { data: allImages = [], isLoading } = useQuery({
@@ -253,12 +256,24 @@ function GalleryCard({
   return (
     <Card className="group cursor-pointer hover:shadow-lg transition-all duration-300 border-brown/10 hover:border-gold/30">
       <div className="relative aspect-square overflow-hidden rounded-t-lg">
-        <img
-          src={image.imageUrl}
-          alt={image.name}
-          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-          onClick={onClick}
-        />
+        {image.price ? (
+          <PriceOverlayImage
+            src={image.imageUrl}
+            alt={image.name}
+            price={image.price}
+            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+            overlayPosition="top-right"
+            overlayStyle="subtle"
+            onClick={onClick}
+          />
+        ) : (
+          <img
+            src={image.imageUrl}
+            alt={image.name}
+            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+            onClick={onClick}
+          />
+        )}
         
         {image.featured && (
           <div className="absolute top-2 right-2">
@@ -316,11 +331,7 @@ function GalleryCard({
               {image.views || 0} {translate('views', 'product')}
             </div>
             
-            {image.price && (
-              <div className="text-sm font-semibold text-gold">
-                {formatPrice(image.price)}
-              </div>
-            )}
+
           </div>
 
           <Button

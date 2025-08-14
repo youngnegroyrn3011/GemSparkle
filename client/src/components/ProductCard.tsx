@@ -46,6 +46,10 @@ export default function ProductCard({ product }: ProductCardProps) {
         productName={product.name}
         fallbackImage={product.imageUrl}
         className="relative aspect-square"
+        price={product.price}
+        showPriceOverlay={true}
+        overlayPosition="bottom-right"
+        overlayStyle="badge"
       />
       <div className="p-6">
         <div className="flex justify-between items-start mb-3">

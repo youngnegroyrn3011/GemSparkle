@@ -2,19 +2,28 @@ import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ChevronLeft, ChevronRight, Expand } from "lucide-react";
 import type { ProductImage } from "@/lib/types";
+import PriceOverlayImage from "./PriceOverlayImage";
 
 interface ProductImageGalleryProps {
   productId: string;
   productName: string;
   fallbackImage?: string;
   className?: string;
+  price?: number; // Price in cents for overlay
+  showPriceOverlay?: boolean;
+  overlayPosition?: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
+  overlayStyle?: 'badge' | 'banner' | 'subtle';
 }
 
 export function ProductImageGallery({ 
   productId, 
   productName, 
   fallbackImage, 
-  className = "" 
+  className = "",
+  price,
+  showPriceOverlay = false,
+  overlayPosition = 'bottom-right',
+  overlayStyle = 'badge'
 }: ProductImageGalleryProps) {
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [isHovered, setIsHovered] = useState(false);
@@ -85,12 +94,23 @@ export function ProductImageGallery({
         onMouseLeave={() => setIsHovered(false)}
         onClick={() => setShowFullscreen(true)}
       >
-        {/* Main Image */}
-        <img
-          src={currentImage.imageUrl}
-          alt={currentImage.altText || `${productName} - Image ${currentImageIndex + 1}`}
-          className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-        />
+        {/* Main Image with Optional Price Overlay */}
+        {showPriceOverlay && price ? (
+          <PriceOverlayImage
+            src={currentImage.imageUrl}
+            alt={currentImage.altText || `${productName} - Image ${currentImageIndex + 1}`}
+            price={price}
+            className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+            overlayPosition={overlayPosition}
+            overlayStyle={overlayStyle}
+          />
+        ) : (
+          <img
+            src={currentImage.imageUrl}
+            alt={currentImage.altText || `${productName} - Image ${currentImageIndex + 1}`}
+            className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+          />
+        )}
 
         {/* Image Counter and Expand Icon */}
         {displayImages.length > 1 && (
