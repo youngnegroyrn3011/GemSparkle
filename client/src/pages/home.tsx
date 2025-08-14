@@ -3,6 +3,7 @@ import { useState, useEffect } from "react";
 import Layout from "@/components/Layout";
 import ProductCard from "@/components/ProductCard";
 import CategoryDropdown from "@/components/CategoryDropdown";
+import CategorySelector from "@/components/CategorySelector";
 import { LanguageSelector } from "@/components/LanguageSelector";
 import { useLanguage } from "@/hooks/useLanguage";
 import { useCurrency } from "@/hooks/useCurrency";
@@ -200,22 +201,8 @@ export default function Home() {
   const getFilteredProducts = () => {
     if (!selectedCategory || !products) return products || [];
     
-    // Map category IDs to actual category names
-    const categoryMapping: Record<string, string> = {
-      "healing": "Healing Stones",
-      "birthstone": "Birthstones", 
-      "rare": "Rare Specimens",
-      "crystal": "Raw Crystals",
-      "tumbled": "Tumbled Stones",
-      "jewelry": "Jewelry Grade",
-      "decorative": "Decorative",
-      "collection": "Collectors",
-    };
-    
-    const categoryName = categoryMapping[selectedCategory];
-    if (!categoryName) return products;
-    
-    return products.filter(p => p.category === categoryName);
+    // Direct category matching - selectedCategory is the full category name
+    return products.filter(p => p.category === selectedCategory);
   };
 
   const handleCategoryClick = (category: string) => {
@@ -926,134 +913,11 @@ export default function Home() {
       </section>
 
       {/* Shop by Category Section */}
-      <section id="categories" className="py-16 bg-sage-green">
-        <div className="container mx-auto px-4">
-          <div className="text-center mb-12">
-            <h3 className="text-3xl font-serif font-bold text-brown mb-3">Shop by Collection</h3>
-            <p className="text-base text-brown opacity-70 max-w-2xl mx-auto">
-              Discover gemstones by their unique properties, colors, and metaphysical benefits.
-            </p>
-          </div>
-
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {getProductsByCategory()["healing"]?.length > 0 && (
-              <div 
-                onClick={() => handleCategoryClick("Healing Stones")}
-                className={`bg-white rounded-lg p-6 shadow-sm hover:shadow-md transition-all duration-300 cursor-pointer border-2 transform hover:scale-105 ${
-                  selectedCategory === "Healing Stones" ? "border-gold shadow-lg scale-105 bg-gold/10" : "border-soft-teal"
-                }`}
-              >
-                <div className="aspect-square bg-light-blue rounded-lg mb-4 flex items-center justify-center overflow-hidden relative">
-                  <img 
-                    src="/attached_assets/Charoite_1754296426309.png" 
-                    alt="Healing Stones - Charoite" 
-                    className="w-full h-full object-cover rounded-lg hover:scale-110 transition-transform duration-300"
-                    onError={(e) => {
-                      e.currentTarget.style.display = 'none';
-                      e.currentTarget.nextElementSibling.style.display = 'flex';
-                    }}
-                  />
-                  <div className={`hidden w-full h-full items-center justify-center bg-light-blue rounded-lg`}>
-                    <i className={`fas fa-water text-3xl ${selectedCategory === "Healing Stones" ? "text-gold" : "text-blue-600"}`}></i>
-                  </div>
-                </div>
-                <h4 className="text-lg font-semibold text-brown mb-2">Healing Stones</h4>
-                <p className="text-brown opacity-70 text-sm mb-3">Gemstones for wellness and spiritual healing</p>
-                <div className="text-gold font-semibold text-sm">
-                  {getProductsByCategory()["healing"]?.length || 0} Items
-                </div>
-              </div>
-            )}
-
-            {getProductsByCategory()["birthstone"]?.length > 0 && (
-              <div 
-                onClick={() => handleCategoryClick("Birthstones")}
-                className={`bg-white rounded-lg p-6 shadow-sm hover:shadow-md transition-all duration-300 cursor-pointer border-2 transform hover:scale-105 ${
-                  selectedCategory === "Birthstones" ? "border-gold shadow-lg scale-105 bg-gold/10" : "border-soft-teal"
-                }`}
-              >
-                <div className="aspect-square bg-dusty-pink rounded-lg mb-4 flex items-center justify-center overflow-hidden relative">
-                  <img 
-                    src="/attached_assets/Citrine_1754296426309.png" 
-                    alt="Birthstones - Citrine" 
-                    className="w-full h-full object-cover rounded-lg hover:scale-110 transition-transform duration-300"
-                    onError={(e) => {
-                      e.currentTarget.style.display = 'none';
-                      e.currentTarget.nextElementSibling.style.display = 'flex';
-                    }}
-                  />
-                  <div className={`hidden w-full h-full items-center justify-center bg-dusty-pink rounded-lg`}>
-                    <i className={`fas fa-star text-3xl ${selectedCategory === "Birthstones" ? "text-gold" : "text-yellow-600"}`}></i>
-                  </div>
-                </div>
-                <h4 className="text-lg font-semibold text-brown mb-2">Birthstones</h4>
-                <p className="text-brown opacity-70 text-sm mb-3">Traditional monthly birthstone collection</p>
-                <div className="text-gold font-semibold text-sm">
-                  {getProductsByCategory()["birthstone"]?.length || 0} Items
-                </div>
-              </div>
-            )}
-
-            {getProductsByCategory()["rare"]?.length > 0 && (
-              <div 
-                onClick={() => handleCategoryClick("Rare Specimens")}
-                className={`bg-white rounded-lg p-6 shadow-sm hover:shadow-md transition-all duration-300 cursor-pointer border-2 transform hover:scale-105 ${
-                  selectedCategory === "Rare Specimens" ? "border-gold shadow-lg scale-105 bg-gold/10" : "border-soft-teal"
-                }`}
-              >
-                <div className="aspect-square bg-light-blue rounded-lg mb-4 flex items-center justify-center overflow-hidden relative">
-                  <img 
-                    src="/attached_assets/Phantom quartz_1754296426310.png" 
-                    alt="Rare Specimens - Phantom Quartz" 
-                    className="w-full h-full object-cover rounded-lg hover:scale-110 transition-transform duration-300"
-                    onError={(e) => {
-                      e.currentTarget.style.display = 'none';
-                      e.currentTarget.nextElementSibling.style.display = 'flex';
-                    }}
-                  />
-                  <div className={`hidden w-full h-full items-center justify-center bg-light-blue rounded-lg`}>
-                    <i className={`fas fa-gem text-3xl ${selectedCategory === "Rare Specimens" ? "text-gold" : "text-purple-600"}`}></i>
-                  </div>
-                </div>
-                <h4 className="text-lg font-semibold text-brown mb-2">Rare Specimens</h4>
-                <p className="text-brown opacity-70 text-sm mb-3">Unique and collector-grade gemstones</p>
-                <div className="text-gold font-semibold text-sm">
-                  {getProductsByCategory()["rare"]?.length || 0} Items
-                </div>
-              </div>
-            )}
-
-            {getProductsByCategory()["crystal"]?.length > 0 && (
-              <div 
-                onClick={() => handleCategoryClick("Raw Crystals")}
-                className={`bg-white rounded-lg p-6 shadow-sm hover:shadow-md transition-all duration-300 cursor-pointer border-2 transform hover:scale-105 ${
-                  selectedCategory === "Raw Crystals" ? "border-gold shadow-lg scale-105 bg-gold/10" : "border-soft-teal"
-                }`}
-              >
-                <div className="aspect-square bg-sage-green rounded-lg mb-4 flex items-center justify-center overflow-hidden relative">
-                  <img 
-                    src="/attached_assets/Smoky quartz_1754296426311.png" 
-                    alt="Raw Crystals - Smoky Quartz" 
-                    className="w-full h-full object-cover rounded-lg hover:scale-110 transition-transform duration-300"
-                    onError={(e) => {
-                      e.currentTarget.style.display = 'none';
-                      e.currentTarget.nextElementSibling.style.display = 'flex';
-                    }}
-                  />
-                  <div className={`hidden w-full h-full items-center justify-center bg-sage-green rounded-lg`}>
-                    <i className={`fas fa-leaf text-3xl ${selectedCategory === "Raw Crystals" ? "text-gold" : "text-green-600"}`}></i>
-                  </div>
-                </div>
-                <h4 className="text-lg font-semibold text-brown mb-2">Raw Crystals</h4>
-                <p className="text-brown opacity-70 text-sm mb-3">Natural unpolished crystal formations</p>
-                <div className="text-gold font-semibold text-sm">
-                  {getProductsByCategory()["crystal"]?.length || 0} Items
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
-      </section>
+      <CategorySelector 
+        products={products || []}
+        selectedCategory={selectedCategory}
+        onCategoryClick={handleCategoryClick}
+      />
 
       {/* Contact Information & Footer - inspired by silverandgem */}
       <section className="py-16 bg-gradient-to-r from-dusty-pink via-light-blue to-soft-teal border-t border-soft-teal">
