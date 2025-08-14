@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ChevronLeft, ChevronRight, Expand } from "lucide-react";
 import type { ProductImage } from "@/lib/types";
-import PriceOverlayImage from "./PriceOverlayImage";
+import SimplePriceOverlay from "./SimplePriceOverlay";
 
 interface ProductImageGalleryProps {
   productId: string;
@@ -96,11 +96,11 @@ export function ProductImageGallery({
       >
         {/* Main Image with Optional Price Overlay */}
         {showPriceOverlay && price ? (
-          <PriceOverlayImage
+          <SimplePriceOverlay
             src={currentImage.imageUrl}
             alt={currentImage.altText || `${productName} - Image ${currentImageIndex + 1}`}
             price={price}
-            className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+            className="w-full h-full"
             overlayPosition={overlayPosition}
             overlayStyle={overlayStyle}
           />

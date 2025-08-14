@@ -6,6 +6,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useLanguage } from "@/hooks/useLanguage";
 import { useCurrency } from "@/hooks/useCurrency";
 import { ProductImageGallery } from "./ProductImageGallery";
+import SimplePriceOverlay from "./SimplePriceOverlay";
 
 interface ProductCardProps {
   product: Product;
@@ -41,13 +42,11 @@ export default function ProductCard({ product }: ProductCardProps) {
 
   return (
     <div className="product-card bg-white rounded-lg overflow-hidden shadow-sm hover:shadow-md transition-all duration-300 border border-soft-teal">
-      <ProductImageGallery
-        productId={product.id}
-        productName={product.name}
-        fallbackImage={product.imageUrl}
-        className="relative aspect-square"
+      <SimplePriceOverlay
+        src={product.imageUrl}
+        alt={product.name}
         price={product.price}
-        showPriceOverlay={true}
+        className="relative aspect-square"
         overlayPosition="bottom-right"
         overlayStyle="badge"
       />

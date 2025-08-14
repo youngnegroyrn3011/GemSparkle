@@ -9,7 +9,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { useTranslator } from '@/hooks/useTranslator';
 import { useCurrency } from '@/hooks/useCurrency';
 import type { UploadedImage } from '@shared/schema';
-import PriceOverlayImage from './PriceOverlayImage';
+import SimplePriceOverlay from './SimplePriceOverlay';
 import { 
   Search, Eye, Star, MapPin, Gem, 
   Phone, MessageCircle, Info, Sparkles
@@ -257,11 +257,11 @@ function GalleryCard({
     <Card className="group cursor-pointer hover:shadow-lg transition-all duration-300 border-brown/10 hover:border-gold/30">
       <div className="relative aspect-square overflow-hidden rounded-t-lg">
         {image.price ? (
-          <PriceOverlayImage
+          <SimplePriceOverlay
             src={image.imageUrl}
             alt={image.name}
             price={image.price}
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+            className="w-full h-full"
             overlayPosition="top-right"
             overlayStyle="subtle"
             onClick={onClick}

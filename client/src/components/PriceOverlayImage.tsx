@@ -24,6 +24,7 @@ export default function PriceOverlayImage({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [imageUrl, setImageUrl] = useState<string>('');
   const [isLoading, setIsLoading] = useState(true);
+  const [hasError, setHasError] = useState(false);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -33,9 +34,13 @@ export default function PriceOverlayImage({
     if (!ctx) return;
 
     setIsLoading(true);
+    setHasError(false);
 
     const img = new Image();
-    img.crossOrigin = 'anonymous';
+    // Try without crossOrigin first for local images
+    if (src.startsWith('http') && !src.includes(window.location.hostname)) {
+      img.crossOrigin = 'anonymous';
+    }
     
     img.onload = () => {
       // Set canvas dimensions to match image
@@ -145,8 +150,10 @@ export default function PriceOverlayImage({
     };
 
     img.onerror = () => {
+      console.warn('Image loading failed, falling back to original image:', src);
       setIsLoading(false);
-      // Fallback to original image
+      setHasError(true);
+      // Fallback to original image without overlay
       setImageUrl(src);
     };
 
@@ -173,6 +180,34 @@ export default function PriceOverlayImage({
     return (
       <div className={`bg-gray-200 animate-pulse flex items-center justify-center ${className}`}>
         <div className="text-gray-400 text-sm">Loading...</div>
+      </div>
+    );
+  }
+
+  // If there was an error with canvas, fall back to CSS overlay
+  if (hasError) {
+    return (
+      <div className={`relative ${className}`} onClick={onClick} style={{ cursor: onClick ? 'pointer' : 'default' }}>
+        <img
+          src={src}
+          alt={alt}
+          className="w-full h-full object-cover"
+          loading="lazy"
+        />
+        <div 
+          className={`absolute ${
+            overlayPosition === 'top-left' ? 'top-2 left-2' :
+            overlayPosition === 'top-right' ? 'top-2 right-2' :
+            overlayPosition === 'bottom-left' ? 'bottom-2 left-2' :
+            'bottom-2 right-2'
+          } ${
+            overlayStyle === 'banner' ? 'bg-black/80 text-white px-3 py-1' :
+            overlayStyle === 'subtle' ? 'bg-white/90 text-brown px-2 py-1 rounded-md' :
+            'bg-gold/95 text-white px-2 py-1 rounded-md'
+          } text-sm font-semibold shadow-md`}
+        >
+          {formatPrice(price)}
+        </div>
       </div>
     );
   }
