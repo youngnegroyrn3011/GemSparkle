@@ -31,7 +31,7 @@ interface PaymentStatus {
 
 export default function CheckoutModal({ open, onOpenChange }: CheckoutModalProps) {
   const { cartItems, getTotalPrice, clearCart } = useCart();
-  const { convertPrice, selectedCurrency } = useCurrency();
+  const { convertPrice, selectedCurrency, exchangeRates } = useCurrency();
   const { toast } = useToast();
   
   const [orderDetails, setOrderDetails] = useState<OrderDetails>({
@@ -108,8 +108,16 @@ export default function CheckoutModal({ open, onOpenChange }: CheckoutModalProps
 
   const createOrder = async (): Promise<string> => {
     try {
+      // Properly convert order amount for creation
+      const convertedAmount = convertPrice(totalPrice / 100); // Convert cents to currency amount
+      const finalAmount = Math.round(convertedAmount * 100); // Convert back to cents for storage
+      
       const response = await apiRequest('POST', '/api/orders', {
-        totalAmount: totalPrice,
+        totalAmount: finalAmount,
+        currency: selectedCurrency.code,
+        originalAmount: totalPrice, // Store original USD amount
+        originalCurrency: 'USD',
+        exchangeRate: Math.round((exchangeRates[selectedCurrency.code] || 1) * 10000), // Store rate as basis points
         customerEmail: orderDetails.customerEmail,
         customerPhone: orderDetails.customerPhone,
         paymentMethod: orderDetails.paymentMethod,
@@ -132,8 +140,12 @@ export default function CheckoutModal({ open, onOpenChange }: CheckoutModalProps
     try {
       setPaymentStatus({ status: 'processing', message: 'Creating Visa payment session...' });
       
+      // Convert amount properly for payment processing
+      const convertedAmount = convertPrice(totalPrice / 100); // Convert cents to currency amount
+      const finalAmount = Math.round(convertedAmount * 100); // Convert back to cents for API
+      
       const sessionResponse = await apiRequest('POST', '/api/visa/create-session', {
-        amount: totalPrice,
+        amount: finalAmount,
         currency: selectedCurrency.code,
         orderId: orderId,
         customerEmail: orderDetails.customerEmail,
@@ -183,8 +195,12 @@ export default function CheckoutModal({ open, onOpenChange }: CheckoutModalProps
         message: 'Initiating M-Pesa STK push...' 
       });
       
+      // Convert amount properly for M-Pesa processing
+      const convertedAmount = convertPrice(totalPrice / 100); // Convert cents to currency amount
+      const finalAmount = Math.round(convertedAmount * 100); // Convert back to cents for API
+      
       const response = await apiRequest('POST', '/api/mpesa/initiate', {
-        amount: totalPrice,
+        amount: finalAmount,
         phoneNumber: orderDetails.customerPhone,
         orderId: orderId,
         description: 'Gem Passion - Gemstone Purchase',

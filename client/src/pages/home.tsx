@@ -13,6 +13,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import SpecialSections from "@/components/SpecialSections";
 
 export default function Home() {
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
@@ -416,6 +417,9 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      {/* Special Sections: Fresh from Mines & Bestsellers */}
+      <SpecialSections />
 
       {/* Featured Products */}
       <section id="products" className="py-16 bg-white">

@@ -29,6 +29,7 @@ interface VisaPaymentResponse {
   success: boolean;
   clientSecret?: string;
   paymentIntentId?: string;
+  paymentUrl?: string;
   status: string;
   message: string;
   error?: string;

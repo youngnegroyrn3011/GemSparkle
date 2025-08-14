@@ -70,6 +70,36 @@ export const productImages = pgTable("product_images", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
+// Customer Reviews
+export const customerReviews = pgTable("customer_reviews", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  productId: varchar("product_id").notNull().references(() => products.id, { onDelete: "cascade" }),
+  customerName: text("customer_name").notNull(),
+  customerEmail: text("customer_email"),
+  rating: integer("rating").notNull(), // 1-5 stars
+  reviewText: text("review_text"),
+  isVerified: boolean("is_verified").notNull().default(false),
+  isPublic: boolean("is_public").notNull().default(true),
+  helpfulCount: integer("helpful_count").notNull().default(0),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Product Analytics for Special Sections
+export const productAnalytics = pgTable("product_analytics", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  productId: varchar("product_id").notNull().references(() => products.id, { onDelete: "cascade" }),
+  totalReviews: integer("total_reviews").notNull().default(0),
+  averageRating: integer("average_rating").notNull().default(0), // Rating * 100 for precision
+  totalSales: integer("total_sales").notNull().default(0),
+  viewCount: integer("view_count").notNull().default(0),
+  lastReviewDate: timestamp("last_review_date"),
+  isFreshFromMines: boolean("is_fresh_from_mines").notNull().default(false),
+  isBestsellerOfMonth: boolean("is_bestseller_of_month").notNull().default(false),
+  monthlyScore: integer("monthly_score").notNull().default(0), // Combined score for ranking
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
 export const uploadedImages = pgTable("uploaded_images", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   imageUrl: text("image_url").notNull(),
@@ -129,6 +159,17 @@ export const insertCurrencySchema = createInsertSchema(currencies).omit({
   lastUpdated: true,
 });
 
+export const insertCustomerReviewSchema = createInsertSchema(customerReviews).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertProductAnalyticsSchema = createInsertSchema(productAnalytics).omit({
+  id: true,
+  updatedAt: true,
+});
+
 export type UploadedImage = typeof uploadedImages.$inferSelect;
 export type InsertUploadedImage = z.infer<typeof insertUploadedImageSchema>;
 export type Currency = typeof currencies.$inferSelect;
@@ -144,3 +185,9 @@ export type Admin = typeof admins.$inferSelect;
 export type InsertAdmin = z.infer<typeof insertAdminSchema>;
 export type ProductImage = typeof productImages.$inferSelect;
 export type InsertProductImage = z.infer<typeof insertProductImageSchema>;
+
+export type CustomerReview = typeof customerReviews.$inferSelect;
+export type InsertCustomerReview = z.infer<typeof insertCustomerReviewSchema>;
+
+export type ProductAnalytics = typeof productAnalytics.$inferSelect;
+export type InsertProductAnalytics = z.infer<typeof insertProductAnalyticsSchema>;

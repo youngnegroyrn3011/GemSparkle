@@ -126,7 +126,14 @@ export function useCurrencyState() {
 
   const convertPrice = (usdPrice: number): number => {
     const rate = exchangeRates[selectedCurrency.code] || 1;
-    return usdPrice * rate;
+    const convertedAmount = usdPrice * rate;
+    
+    // Ensure proper precision for different currencies
+    if (selectedCurrency.code === 'JPY') {
+      return Math.round(convertedAmount); // JPY doesn't use decimals
+    } else {
+      return Math.round(convertedAmount * 100) / 100; // Round to 2 decimal places
+    }
   };
 
   const formatPrice = (usdPriceInCents: number): string => {
