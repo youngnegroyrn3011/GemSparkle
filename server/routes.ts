@@ -6,7 +6,7 @@ import { visaPaymentService } from "./visaPayments";
 import { mpesaPaymentService } from "./mpesaPayments";
 import { EmailService } from "./emailService";
 import { CurrencyService } from "./currencyService";
-import { ReviewService } from "./reviewService";
+
 import { insertProductSchema, insertCartItemSchema, insertOrderSchema, insertProductImageSchema, insertUploadedImageSchema } from "@shared/schema";
 import { z } from "zod";
 import { ObjectStorageService, ObjectNotFoundError } from "./objectStorage";
@@ -424,49 +424,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Special sections endpoints
-  app.get("/api/products/fresh-from-mines", async (req, res) => {
-    try {
-      const products = await ReviewService.getFreshFromMinesProducts();
-      res.json(products);
-    } catch (error) {
-      console.error("Error fetching fresh from mines products:", error);
-      res.status(500).json({ error: "Failed to fetch fresh from mines products" });
-    }
-  });
 
-  app.get("/api/products/bestseller-month", async (req, res) => {
-    try {
-      const products = await ReviewService.getBestsellerOfMonthProducts();
-      res.json(products);
-    } catch (error) {
-      console.error("Error fetching bestseller products:", error);
-      res.status(500).json({ error: "Failed to fetch bestseller products" });
-    }
-  });
-
-  // Customer reviews endpoints
-  app.post("/api/reviews", async (req, res) => {
-    try {
-      const reviewData = req.body;
-      const newReview = await ReviewService.addReview(reviewData);
-      res.json(newReview);
-    } catch (error) {
-      console.error("Error adding review:", error);
-      res.status(500).json({ error: "Failed to add review" });
-    }
-  });
-
-  // Initialize sample data (development only)
-  app.post("/api/admin/generate-sample-reviews", async (req, res) => {
-    try {
-      await ReviewService.generateSampleReviews();
-      res.json({ success: true, message: "Sample reviews generated successfully" });
-    } catch (error) {
-      console.error("Error generating sample reviews:", error);
-      res.status(500).json({ error: "Failed to generate sample reviews" });
-    }
-  });
 
   app.patch("/api/products/:id", async (req, res) => {
     try {
