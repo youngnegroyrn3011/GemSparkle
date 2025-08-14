@@ -664,7 +664,7 @@ export default function CheckoutModal({ open, onOpenChange }: CheckoutModalProps
                       value={visaCardDetails.expiryMonth}
                       onChange={(e) => {
                         const value = e.target.value.replace(/\D/g, '');
-                        if (value <= 12) {
+                        if (parseInt(value) <= 12) {
                           setVisaCardDetails({
                             ...visaCardDetails,
                             expiryMonth: value

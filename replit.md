@@ -91,6 +91,13 @@ Preferred communication style: Simple, everyday language.
 ## Payment Services
 - **@paypal/paypal-server-sdk**: Official PayPal payment processing SDK
 - **PayPal API**: Production and sandbox payment environments
+- **Stripe**: Credit card and international payment processing
+- **M-Pesa**: Mobile payments for Kenyan market
+
+## Object Storage
+- **@google-cloud/storage**: Cloud storage for product images and assets
+- **Replit Object Storage**: Integrated storage when running on Replit
+- **Platform-agnostic**: Automatically detects environment and adapts storage configuration
 
 ## Development Tools
 - **Vite**: Fast development server and build tool
@@ -105,7 +112,29 @@ Preferred communication style: Simple, everyday language.
 - **date-fns**: Date manipulation utilities
 
 ## Development Environment
-- **Replit**: Development platform with integrated tooling
+- **Platform Independent**: Works on Replit, Vercel, Railway, Heroku, and local environments
 - **PostCSS**: CSS processing with Autoprefixer
 - **Font Awesome**: Icon library for enhanced visual elements
 - **Google Fonts**: Custom typography (Playfair Display and Inter)
+
+# Deployment Readiness
+
+## Platform Independence
+The application is designed to work across multiple hosting platforms:
+- ✅ **Replit**: Full native support with integrated object storage
+- ✅ **Vercel/Netlify**: Frontend deployment with external API
+- ✅ **Railway/Render**: Full-stack deployment with PostgreSQL
+- ✅ **Heroku**: Complete application deployment
+- ✅ **Local Development**: Docker and traditional setups
+
+## Environment Detection
+The system automatically detects the runtime environment and adapts:
+- **Object Storage**: Uses Replit storage on Replit, Google Cloud Storage elsewhere
+- **Database**: Supports Neon serverless PostgreSQL and traditional PostgreSQL
+- **Build Process**: Optimized for both development and production environments
+
+## Security Features
+- Environment variable validation on startup
+- Secure payment processing with multiple providers
+- Database connection encryption
+- API endpoint protection and rate limiting

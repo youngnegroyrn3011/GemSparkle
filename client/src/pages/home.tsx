@@ -192,7 +192,7 @@ export default function Home() {
     const categories = getProductsByCategory();
     const counts: Record<string, number> = {};
     Object.entries(categories).forEach(([key, categoryProducts]) => {
-      counts[key] = categoryProducts.length;
+      counts[key] = (categoryProducts as Product[]).length;
     });
     return counts;
   };

@@ -101,7 +101,7 @@ export class VisaPaymentService {
       return {
         success: refund.status === 'succeeded',
         paymentIntentId: (refund.payment_intent as string) || '',
-        status: refund.status,
+        status: refund.status || 'unknown',
         message: 'Refund processed successfully',
       };
     } catch (error: any) {
