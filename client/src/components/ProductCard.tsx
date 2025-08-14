@@ -68,7 +68,7 @@ export default function ProductCard({ product }: ProductCardProps) {
         
         <div className="flex justify-between items-center">
           <span className="text-xl font-bold text-brown">
-            {formatPrice(product.price / 100)}
+            {formatPrice(product.price)}
           </span>
           <Button
             onClick={handleAddToCart}

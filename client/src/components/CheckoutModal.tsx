@@ -150,7 +150,7 @@ export default function CheckoutModal({ open, onOpenChange }: CheckoutModalProps
         
         // For development: simulate successful Visa payment
         setPaymentStatus({
-          status: 'completed',
+          status: 'success',
           message: 'Visa payment completed successfully!',
         });
         
@@ -194,7 +194,7 @@ export default function CheckoutModal({ open, onOpenChange }: CheckoutModalProps
 
       // For development: simulate successful M-Pesa payment
       setPaymentStatus({
-        status: 'completed',
+        status: 'success',
         message: 'M-Pesa payment completed successfully!',
       });
       

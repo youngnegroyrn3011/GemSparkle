@@ -129,8 +129,10 @@ export function useCurrencyState() {
     return usdPrice * rate;
   };
 
-  const formatPrice = (usdPrice: number): string => {
-    const convertedPrice = convertPrice(usdPrice);
+  const formatPrice = (usdPriceInCents: number): string => {
+    // Convert cents to dollars first
+    const usdPriceInDollars = usdPriceInCents / 100;
+    const convertedPrice = convertPrice(usdPriceInDollars);
     const currency = selectedCurrency;
     
     // Format based on currency

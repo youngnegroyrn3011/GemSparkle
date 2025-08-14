@@ -318,7 +318,7 @@ function GalleryCard({
             
             {image.price && (
               <div className="text-sm font-semibold text-gold">
-                ${(image.price / 100).toFixed(2)}
+                {formatPrice(image.price)}
               </div>
             )}
           </div>
