@@ -2,6 +2,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/hooks/useCart";
 import { useToast } from "@/hooks/use-toast";
+import { useCurrency } from "@/hooks/useCurrency";
 import CheckoutModal from "./CheckoutModal";
 import { useState } from "react";
 
@@ -13,6 +14,7 @@ interface CartModalProps {
 export default function CartModal({ open, onOpenChange }: CartModalProps) {
   const { cartItems, removeFromCart, updateQuantity, getTotalPrice, clearCart } = useCart();
   const { toast } = useToast();
+  const { formatPrice } = useCurrency();
   const [checkoutOpen, setCheckoutOpen] = useState(false);
 
   const handleRemoveItem = (itemId: string) => {
@@ -68,7 +70,7 @@ export default function CartModal({ open, onOpenChange }: CartModalProps) {
                     <div>
                       <h4 className="font-semibold text-brown">{item.product?.name}</h4>
                       <p className="text-sm text-brown opacity-70">
-                        ${((item.product?.price || 0) / 100).toFixed(2)} each
+                        {formatPrice(item.product?.price || 0)} each
                       </p>
                     </div>
                   </div>
@@ -90,7 +92,7 @@ export default function CartModal({ open, onOpenChange }: CartModalProps) {
                     </div>
                     <div className="text-right">
                       <p className="font-bold text-gold">
-                        ${(((item.product?.price || 0) * item.quantity) / 100).toFixed(2)}
+                        {formatPrice((item.product?.price || 0) * item.quantity)}
                       </p>
                       <button
                         onClick={() => handleRemoveItem(item.id)}
@@ -107,7 +109,7 @@ export default function CartModal({ open, onOpenChange }: CartModalProps) {
                 <div className="flex justify-between items-center mb-4">
                   <span className="text-lg font-semibold text-brown">Total:</span>
                   <span className="text-2xl font-bold text-gold">
-                    ${(totalPrice / 100).toFixed(2)}
+                    {formatPrice(totalPrice)}
                   </span>
                 </div>
                 
@@ -116,7 +118,7 @@ export default function CartModal({ open, onOpenChange }: CartModalProps) {
                     className="w-full bg-gold hover:bg-bronze text-white font-semibold py-3"
                     onClick={() => setCheckoutOpen(true)}
                   >
-                    Checkout - ${(totalPrice / 100).toFixed(2)}
+                    Checkout - {formatPrice(totalPrice)}
                   </Button>
                   <Button
                     onClick={handleClearCart}

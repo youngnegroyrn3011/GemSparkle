@@ -43,8 +43,8 @@ export default function CheckoutModal({ open, onOpenChange }: CheckoutModalProps
   const [paymentStatus, setPaymentStatus] = useState<PaymentStatus>({ status: 'idle' });
   const [isProcessing, setIsProcessing] = useState(false);
 
-  const totalPrice = getTotalPrice();
-  const convertedPrice = convertPrice(totalPrice);
+  const totalPrice = getTotalPrice(); // This is in cents
+  const convertedPrice = convertPrice(totalPrice / 100); // Convert cents to dollars for currency conversion
 
   const resetForm = () => {
     setOrderDetails({
@@ -309,7 +309,7 @@ export default function CheckoutModal({ open, onOpenChange }: CheckoutModalProps
                     </span>
                   </div>
                   <span className="font-medium">
-                    {selectedCurrency.symbol}{convertPrice((item.product?.price || 0) * item.quantity).toFixed(2)}
+                    {selectedCurrency.symbol}{convertPrice(((item.product?.price || 0) * item.quantity) / 100).toFixed(2)}
                   </span>
                 </div>
               ))}
