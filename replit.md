@@ -122,19 +122,38 @@ Preferred communication style: Simple, everyday language.
 ## Platform Independence
 The application is designed to work across multiple hosting platforms:
 - ✅ **Replit**: Full native support with integrated object storage
-- ✅ **Vercel/Netlify**: Frontend deployment with external API
+- ✅ **Vercel**: Full-stack deployment with serverless functions (READY)
+- ✅ **Netlify**: Frontend deployment with external API
 - ✅ **Railway/Render**: Full-stack deployment with PostgreSQL
 - ✅ **Heroku**: Complete application deployment
 - ✅ **Local Development**: Docker and traditional setups
+
+## Vercel Deployment Configuration (Latest Update)
+- **Build System**: Optimized Vite build with serverless function support
+- **API Routes**: Configured for Vercel serverless functions at `/api/*`
+- **Static Assets**: Automatic serving from `client/dist` with attached_assets support
+- **Environment Variables**: Complete setup guide with required and optional variables
+- **Database**: PostgreSQL with Neon.tech integration for serverless compatibility
+- **Payment Processing**: Stripe integration with test and production key support
+- **Build Verification**: Automated build script with deployment readiness checks
 
 ## Environment Detection
 The system automatically detects the runtime environment and adapts:
 - **Object Storage**: Uses Replit storage on Replit, Google Cloud Storage elsewhere
 - **Database**: Supports Neon serverless PostgreSQL and traditional PostgreSQL
 - **Build Process**: Optimized for both development and production environments
+- **API Routing**: Adapts between Express server (development) and serverless functions (Vercel)
 
 ## Security Features
 - Environment variable validation on startup
 - Secure payment processing with multiple providers
 - Database connection encryption
 - API endpoint protection and rate limiting
+- CORS configuration for cross-origin requests
+
+## Deployment Documentation
+- **VERCEL_DEPLOYMENT.md**: Comprehensive step-by-step deployment guide
+- **QUICK_DEPLOY.md**: 5-minute quick start guide for rapid deployment
+- **DEPLOYMENT_CHECKLIST.md**: Pre and post-deployment verification checklist
+- **vercel.json**: Production-ready Vercel configuration
+- **api/index.js**: Serverless function entry point for API routes
